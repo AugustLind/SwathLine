@@ -1,6 +1,29 @@
 # drone_autonomy_stack
 
-A base frame for testing your own drone autonomy code against PX4 SITL + Gazebo. It ships a simple FSM that, on request, runs arm → takeoff → search → return → land, and a coverage path planner and velocity path follower used by the search state.
+Build and test PX4 drone autonomy missions in ROS 2 without needing a physical aircraft. This starter stack is for robotics developers learning PX4/ROS 2 integration and for teams prototyping search and coverage behaviors in Gazebo SITL.
+
+It gives you a working mission flow. The aircraft arms, takes off, searches a polygon, returns home, and lands. The stack also includes a ROS 2 flight state machine, a polygon coverage planner, a velocity path follower, and a PX4/Gazebo simulation environment.
+
+```mermaid
+flowchart LR
+    Mission[StartSearch mission request] --> FSM[ROS 2 flight state machine]
+    FSM -->|uses| Nav[Coverage planner and velocity follower]
+    FSM <--> Bridge[Micro XRCE-DDS Agent]
+    Bridge <--> PX4[PX4 SITL]
+    PX4 <--> Gazebo[Gazebo world and sensors]
+```
+
+The default setup runs headless. Start the simulator, build, launch the stack, and send the example mission from separate terminals:
+
+```bash
+./stack up
+./stack sim
+./stack build
+./stack launch
+./stack mission
+```
+
+See [Running the sim](#running-the-sim) for prerequisites, optional graphics setup, and the full command reference.
 
 ## Packages
 
@@ -30,11 +53,11 @@ python -m pip install -r requirements.txt
 
 ## Running the sim
 
-Build, start, and run the sim via `./stack`, a Docker Compose wrapper (repo is bind-mounted at `/workspace`):
+Build, start, and run the sim with `./stack`, a Docker Compose wrapper. The repository is mounted at `/workspace`:
 
 ```
 ./stack image    # build the Docker image (slow; only after Dockerfile changes)
-./stack up       # create/start sim_container, with GPU accel auto-detected
+./stack up       # create/start sim_container, GPU mode detected automatically
 ./stack shell    # open a shell in sim_container
 ./stack sim      # run PX4 SITL + Gazebo + Micro XRCE-DDS Agent inside sim_container
 ./stack build    # colcon build the workspace inside sim_container
@@ -42,7 +65,7 @@ Build, start, and run the sim via `./stack`, a Docker Compose wrapper (repo is b
 ./stack mission [WIDTH [HEIGHT [SWATH_WIDTH [ALTITUDE]]]]  # send a rectangular search mission
 ./stack qgc      # optionally open QGroundControl on the host
 ./stack lint     # run clang-tidy inside sim_container
-./stack format   # run the pre-commit clang-format hook on all files
+./stack format   # run the clang-format hook on all files
 ./stack gpu      # print the detected GPU mode (nvidia|dri|none)
 ./stack down     # stop and remove sim_container
 ```
@@ -55,13 +78,13 @@ HEADLESS=0 ./stack sim
 
 The vehicle model, Micro XRCE-DDS Agent port and PX4 parameters are set in [`config/sim/sim.env`](config/sim/sim.env). Add a PX4 parameter as `PX4_PARAM_<NAME>=<value>`. Changes apply on the next `./stack sim`, no rebuild or restart needed.
 
-The default Gazebo world is PX4's `default` world. To use the repo-owned obstacle course, change `PX4_GZ_WORLD=default` to `PX4_GZ_WORLD=obstacle_course` in `config/sim/sim.env`, then run `./stack sim` (use `HEADLESS=0 ./stack sim` to view it). In Gazebo, use the orbit/pan controls to inspect the static colored blocks, pillar, and wall around the takeoff area. The world includes visual and collision geometry for each obstacle; it does not add obstacle avoidance to the flight controller, so the example mission may collide with them.
+The default Gazebo world is PX4's `default` world. To use the obstacle course included in this repository, change `PX4_GZ_WORLD=default` to `PX4_GZ_WORLD=obstacle_course` in `config/sim/sim.env`, then run `./stack sim` (use `HEADLESS=0 ./stack sim` to view it). In Gazebo, use the orbit and pan controls to inspect the static colored blocks, pillar, and wall around the takeoff area. The world includes visual and collision geometry for each obstacle. It does not add obstacle avoidance to the flight controller, so the example mission may collide with them.
 
-![Top-down and elevation diagrams of the obstacle course](docs/figures/obstacle-course-layout.png)
+![Obstacle course views from above and from the side](docs/figures/obstacle-course-layout.png)
 
 ROS 2 uses Cyclone DDS (`RMW_IMPLEMENTATION=rmw_cyclonedds_cpp`, set in the `Dockerfile`). The Micro XRCE-DDS Agent uses Fast DDS internally and talks to the ROS 2 nodes over standard DDS.
 
-GPU acceleration is auto-detected, nvidia (via the NVIDIA Container Toolkit), dri (Intel/AMD, via `/dev/dri`), or software rendering as a fallback. Override with e.g. `SIM_GPU=dri ./stack up`. GPU access is assigned when the container is created, so run `./stack down` then `./stack up` again after changing modes.
+GPU acceleration is detected automatically. Options are nvidia (via the NVIDIA Container Toolkit), dri (Intel or AMD, via `/dev/dri`), or software rendering as a fallback. Override with e.g. `SIM_GPU=dri ./stack up`. GPU access is assigned when the container is created, so run `./stack down` then `./stack up` again after changing modes.
 
 Once the sim is running, build the ROS packages, launch the stack, and start a mission (each in its own terminal):
 
@@ -87,7 +110,7 @@ camera_bringup:
     camera_source: sim
 ```
 
-Set `camera_source` to `sim`, `hardware`, or `disabled`, then restart the launch. This value is read by bringup at startup; it is not a runtime-switchable node parameter. Parameter files without a `camera_bringup` section leave the camera disabled.
+Set `camera_source` to `sim`, `hardware`, or `disabled`, then restart the launch. Bringup reads this value at startup. It cannot be changed while the node is running. Parameter files without a `camera_bringup` section leave the camera disabled.
 
 Both sources publish `/camera/image_raw` (`sensor_msgs/msg/Image`) and `/camera/camera_info` (`sensor_msgs/msg/CameraInfo`). The sim source bridges the RGB camera already included in `gz_x500_depth`. The configured Gazebo topics assume the `default` world and vehicle instance `x500_depth_0`; change `gz_image_topic` and `gz_camera_info_topic` for another world or instance. Inspect available topics with `gz topic -l` inside the sim container.
 
