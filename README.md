@@ -39,7 +39,7 @@ Build, start, and run the sim via `./stack`, a Docker Compose wrapper (repo is b
 ./stack sim      # run PX4 SITL + Gazebo + Micro XRCE-DDS Agent inside sim_container
 ./stack build    # colcon build the workspace inside sim_container
 ./stack launch   # launch the drone stack (bringup) inside sim_container
-./stack mission  # send a search mission to the FSM
+./stack mission [WIDTH [HEIGHT [SWATH_WIDTH [ALTITUDE]]]]  # send a rectangular search mission
 ./stack qgc      # optionally open QGroundControl on the host
 ./stack lint     # run clang-tidy inside sim_container
 ./stack format   # run the pre-commit clang-format hook on all files
@@ -73,7 +73,7 @@ Once the sim is running, build the ROS packages, launch the stack, and start a m
 
 QGroundControl is an optional host application. Run `./stack qgc` in another terminal; it launches the `QGroundControl` executable from `PATH`. For an AppImage, make it executable and add a symlink named `QGroundControl` in a directory on `PATH`, such as `~/.local/bin`. This command is separate from `./stack sim` and `./stack launch`. With the local SITL running, QGroundControl should discover the vehicle through PX4's default local UDP telemetry (port 14550). Confirm the vehicle appears in QGroundControl's vehicle indicator; if it does not, check that host firewall rules allow local UDP telemetry on port 14550.
 
-`./stack mission` calls `/fsm_node/start_search` with a 20 × 20 m area (see [`scripts/container/mission_launch.sh`](scripts/container/mission_launch.sh)). Node parameters live in [`config/ros/drone_params.yaml`](config/ros/drone_params.yaml); pass another file with `./stack launch params_file:=/workspace/<file>.yaml`.
+`./stack mission` calls `/fsm_node/start_search` with a 20 × 20 m area, 4 m swath, and 10 m altitude by default. Supply `WIDTH HEIGHT SWATH_WIDTH ALTITUDE` in meters to change the example, for example `./stack mission 30 15 3 12`. The axis-aligned rectangle extends from the origin to `(WIDTH, HEIGHT)`. Node parameters live in [`config/ros/drone_params.yaml`](config/ros/drone_params.yaml); pass another file with `./stack launch params_file:=/workspace/<file>.yaml`.
 
 Builds use [`config/colcon/colcon_defaults.yaml`](config/colcon/colcon_defaults.yaml) (symlink install, and `compile_commands.json` for `./stack lint`).
 
