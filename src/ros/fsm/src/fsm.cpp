@@ -2,6 +2,8 @@
 
 #include <cmath>
 #include <limits>
+#include <string>
+#include <utility>
 
 FSM::FSM() : Node("fsm_node") {
   load_parameters();
@@ -115,10 +117,11 @@ void FSM::publish_offboard_control_mode(ControlMode mode) {
   offboard_control_mode_pub_->publish(msg);
 }
 
-void FSM::publish_trajectory_setpoint(const Waypoint& target) {
+void FSM::publish_trajectory_setpoint(const Waypoint& target, float yaw) {
   px4_msgs::msg::TrajectorySetpoint msg{};
   msg.position = {
       static_cast<float>(target.x), static_cast<float>(target.y), static_cast<float>(-target.z)};
+  msg.yaw = yaw;
   msg.timestamp = this->get_clock()->now().nanoseconds() / 1000;
   trajectory_setpoint_pub_->publish(msg);
 }
@@ -156,16 +159,18 @@ void FSM::start_search_callback(
     return;
   }
 
-  if (req->swath_width <= 0.0 || req->altitude <= 0.0) {
+  Area requested_area;
+  requested_area.corners.reserve(req->corners.size());
+  for (const auto& c : req->corners) {
+    requested_area.corners.push_back({c.x, c.y});
+  }
+  const std::string error = validate_search_area(requested_area, req->swath_width, req->altitude);
+  if (!error.empty()) {
     res->accepted = false;
-    res->message = "swath_width and altitude must be > 0.";
+    res->message = error;
     return;
   }
-
-  search_area_.corners.clear();
-  for (const auto& c : req->corners) {
-    search_area_.corners.push_back({c.x, c.y});
-  }
+  search_area_ = std::move(requested_area);
   search_swath_ = req->swath_width;
   mission_altitude_ = req->altitude;
   mission_pending_ = true;

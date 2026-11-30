@@ -1,6 +1,6 @@
-# Search area corners in local NED [m], z ignored.
-# Order: bottom_left, bottom_right, top_left, top_right
-geometry_msgs/Point[4] corners
+# Ordered search polygon vertices in local NED [m]; x/y define the footprint and z is ignored.
+# At least three finite vertices are required. Use either winding; do not repeat the first vertex.
+geometry_msgs/Point[] corners
 float64 swath_width  # spacing between lawnmower legs [m]
 float64 altitude     # search altitude above home, positive up [m]
 ---

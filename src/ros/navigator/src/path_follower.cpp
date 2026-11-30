@@ -63,3 +63,7 @@ VelocityCmd follow_segment(
       remaining < params.done_dist && std::abs(cross) <= params.lateral_tolerance && altitude_done;
   return cmd;
 }
+
+float heading_to(const Waypoint& target, float px, float py) {
+  return std::atan2(static_cast<float>(target.y) - py, static_cast<float>(target.x) - px);
+}

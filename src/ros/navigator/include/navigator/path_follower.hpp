@@ -27,3 +27,6 @@ struct FollowerParams {
 VelocityCmd follow_segment(
     const Waypoint& a, const Waypoint& b, float px, float py, float pz,
     const FollowerParams& params = FollowerParams{});
+
+// Heading in radians from the current horizontal position toward a waypoint.
+float heading_to(const Waypoint& target, float px, float py);

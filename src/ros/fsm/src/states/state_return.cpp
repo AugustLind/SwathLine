@@ -2,7 +2,7 @@
 
 void FSM::handle_state_return() {
   const Waypoint home = {0.0, 0.0, return_altitude_};
-  publish_trajectory_setpoint(home);
+  publish_trajectory_setpoint(home, heading_to(home, current_x_, current_y_));
 
   publish_offboard_control_mode();
 

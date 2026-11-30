@@ -19,9 +19,11 @@ The loop runs every `loop_period_ms` (`fsm_loop`, a wall timer).
 
 | Field | Description |
 | --- | --- |
-| `corners` | 4 search area corners in local NED [m], ordered bottom_left, bottom_right, top_left, top_right; `z` ignored |
-| `swath_width` | spacing between lawnmower legs [m], > 0 |
-| `altitude` | takeoff and search altitude above home [m], > 0 |
+| `corners` | 3 or more finite vertices ordered around a simple polygon in local NED x/y [m]; either winding is accepted and `z` is ignored |
+| `swath_width` | maximum spacing between parallel sweep lines [m], finite and > 0 |
+| `altitude` | takeoff and search altitude above home [m], finite and > 0 |
+
+The boundary must have non-zero area and may be concave, but may not self-intersect. Do not repeat the first vertex at the end. Coverage legs stay in the polygon; transit between legs may leave it.
 
 The request is rejected while a mission is running or pending. `./stack mission` sends an example request.
 
@@ -31,7 +33,7 @@ The request is rejected while a mission is running or pending. `./stack mission`
 
 | Mode | Setpoint publisher | Used by |
 | --- | --- | --- |
-| `ControlMode::POSITION` (default) | `publish_trajectory_setpoint(Waypoint)` | `RETURN` |
+| `ControlMode::POSITION` (default) | `publish_trajectory_setpoint(Waypoint, yaw)` | `RETURN` |
 | `ControlMode::VELOCITY` | `publish_velocity_setpoint(VelocityCmd)`, with position fields set to NaN | `SEARCH` |
 
 ## Parameters
