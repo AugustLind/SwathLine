@@ -13,7 +13,7 @@ CONTAINER_USERNAME="developer"
 
 usage() {
     cat <<EOF
-Usage: $(basename "$0") <image|up|shell|sim|build|launch|mission|lint|format|gpu|down>
+Usage: $(basename "$0") <image|up|shell|sim|build|launch|mission|qgc|lint|format|gpu|down>
 
   image   build the Docker image (slow; only after Dockerfile changes)
   up      create (or resume) sim_container, bind-mounting the repo at /workspace,
@@ -27,6 +27,7 @@ Usage: $(basename "$0") <image|up|shell|sim|build|launch|mission|lint|format|gpu
           is ready for the start_search service; extra args are passed through,
           e.g. ./stack launch params_file:=/workspace/my_params.yaml
   mission start the mission by calling /fsm_node/start_search in sim_container
+  qgc     launch the host QGroundControl application (requires QGroundControl installed)
   lint    run clang-tidy over src/ in sim_container (needs ./stack build first)
   format  run the pre-commit clang-format hook on all files, on the host, so the
           clang-format version matches the commit hook
@@ -40,6 +41,16 @@ GPU access is assigned when the container is created, so run 'down' then
 'up' again after changing GPU mode.
 EOF
 }
+
+# Keep the optional host application independent of Docker and the normal sim
+# setup. PX4 SITL's default UDP telemetry is discovered locally by QGroundControl.
+if [[ "${1:-}" == qgc ]]; then
+    if ! command -v QGroundControl >/dev/null 2>&1; then
+        echo "QGroundControl is not installed or not on PATH (expected executable: QGroundControl)." >&2
+        exit 1
+    fi
+    exec QGroundControl
+fi
 
 host_group_gid() {
     local group_name="$1"
