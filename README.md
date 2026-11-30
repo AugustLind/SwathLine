@@ -71,7 +71,7 @@ Once the sim is running, build the ROS packages, launch the stack, and start a m
 ./stack mission
 ```
 
-QGroundControl is an optional host application. Run `./stack qgc` in another terminal; it launches `QGroundControl` from `PATH` or a single executable `QGroundControl*.AppImage` in `~/Downloads/Software`. This command is separate from `./stack sim` and `./stack launch`. With the local SITL running, QGroundControl should discover the vehicle through PX4's default local UDP telemetry (port 14550). Confirm the vehicle appears in QGroundControl's vehicle indicator; if it does not, check that host firewall rules allow local UDP telemetry on port 14550.
+QGroundControl is an optional host application. Run `./stack qgc` in another terminal; it launches the `QGroundControl` executable from `PATH`. For an AppImage, make it executable and add a symlink named `QGroundControl` in a directory on `PATH`, such as `~/.local/bin`. This command is separate from `./stack sim` and `./stack launch`. With the local SITL running, QGroundControl should discover the vehicle through PX4's default local UDP telemetry (port 14550). Confirm the vehicle appears in QGroundControl's vehicle indicator; if it does not, check that host firewall rules allow local UDP telemetry on port 14550.
 
 `./stack mission` calls `/fsm_node/start_search` with a 20 × 20 m area (see [`scripts/container/mission_launch.sh`](scripts/container/mission_launch.sh)). Node parameters live in [`config/ros/drone_params.yaml`](config/ros/drone_params.yaml); pass another file with `./stack launch params_file:=/workspace/<file>.yaml`.
 

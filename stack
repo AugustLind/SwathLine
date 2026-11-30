@@ -45,25 +45,12 @@ EOF
 # Keep the optional host application independent of Docker and the normal sim
 # setup. PX4 SITL's default UDP telemetry is discovered locally by QGroundControl.
 if [[ "${1:-}" == qgc ]]; then
-    if command -v QGroundControl >/dev/null 2>&1; then
-        exec QGroundControl
+    qgc_executable="$(command -v QGroundControl || true)"
+    if [[ -z "$qgc_executable" ]]; then
+        echo "QGroundControl was not found. Put its executable on PATH; for an AppImage, make it executable and add a symlink named QGroundControl in a PATH directory (for example ~/.local/bin)." >&2
+        exit 1
     fi
-
-    shopt -s nullglob
-    qgc_appimages=("${HOME}/Downloads/Software"/QGroundControl*.AppImage)
-    shopt -u nullglob
-    if ((${#qgc_appimages[@]} == 1)) && [[ -x "${qgc_appimages[0]}" ]]; then
-        exec "${qgc_appimages[0]}"
-    fi
-
-    if ((${#qgc_appimages[@]} > 1)); then
-        echo "Found multiple QGroundControl AppImages in ${HOME}/Downloads/Software; keep one there or add QGroundControl to PATH." >&2
-    elif ((${#qgc_appimages[@]} == 1)); then
-        echo "QGroundControl AppImage is not executable: ${qgc_appimages[0]} (run chmod +x on it)." >&2
-    else
-        echo "QGroundControl not found on PATH or as an AppImage in ${HOME}/Downloads/Software." >&2
-    fi
-    exit 1
+    exec "$qgc_executable"
 fi
 
 host_group_gid() {

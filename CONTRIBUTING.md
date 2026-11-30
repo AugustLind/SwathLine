@@ -9,3 +9,9 @@ subsystem, and fix. Examples: `autonomy/navigator-fix` and
 name such as `issue-6-qgc`. Pull request titles should describe the change in
 the same way. Do not include the name of an assistant, tool, or automation
 system in branch names or pull request titles.
+
+## Before committing
+
+Run `./stack lint` and `./stack format` before every commit. `./stack lint`
+requires the simulator container to be running and the workspace to have been
+built first.
