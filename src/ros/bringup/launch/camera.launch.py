@@ -1,4 +1,5 @@
 import yaml
+from bringup.camera_source import select_camera_source
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, OpaqueFunction
 from launch.substitutions import LaunchConfiguration
@@ -12,18 +13,12 @@ def launch_camera(context):
     with open(params_file, encoding="utf-8") as stream:
         config = yaml.safe_load(stream) or {}
     camera = config.get("camera_bringup", {}).get("ros__parameters", {})
-    source = camera.get("camera_source", "disabled")
+    source, image_topic, info_topic = select_camera_source(camera)
     log_level = LaunchConfiguration("log_level").perform(context)
 
     if source == "disabled":
         return []
     if source == "sim":
-        image_topic = camera.get("gz_image_topic")
-        info_topic = camera.get("gz_camera_info_topic")
-        if not image_topic or not info_topic:
-            raise ValueError(
-                "Sim camera requires gz_image_topic and gz_camera_info_topic"
-            )
         return [
             Node(
                 package="ros_gz_bridge",
@@ -58,7 +53,7 @@ def launch_camera(context):
                 ],
             )
         ]
-    raise ValueError("camera_source must be sim, hardware, or disabled")
+    raise AssertionError(f"validated camera source is not handled: {source}")
 
 
 def generate_launch_description():
