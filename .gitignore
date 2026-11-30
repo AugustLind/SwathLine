@@ -19,3 +19,5 @@ __pycache__/
 # Local agent setup
 AGENTS.md
 docs/agents/
+# Local contribution notes
+CONTRIBUTING.md
