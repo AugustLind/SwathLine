@@ -4,36 +4,33 @@
 #include <limits>
 #include <stdexcept>
 
-namespace {
 struct Vec {
   double x;
   double y;
 };
 
-double cross(Vec a, Vec b) {
+static double cross(Vec a, Vec b) {
   return a.x * b.y - a.y * b.x;
 }
-Vec subtract(Point2D a, Point2D b) {
+static Vec subtract(Point2D a, Point2D b) {
   return {a.x - b.x, a.y - b.y};
 }
-bool on_segment(Point2D a, Point2D b, Point2D p, double eps) {
+static bool on_segment(Point2D a, Point2D b, Point2D p, double eps) {
   return std::abs(cross(subtract(b, a), subtract(p, a))) <= eps &&
          p.x >= std::min(a.x, b.x) - eps && p.x <= std::max(a.x, b.x) + eps &&
          p.y >= std::min(a.y, b.y) - eps && p.y <= std::max(a.y, b.y) + eps;
 }
-int orientation(Point2D a, Point2D b, Point2D c, double eps) {
+static int orientation(Point2D a, Point2D b, Point2D c, double eps) {
   const double value = cross(subtract(b, a), subtract(c, a));
   return value > eps ? 1 : value < -eps ? -1 : 0;
 }
-bool intersects(Point2D a, Point2D b, Point2D c, Point2D d, double eps) {
+static bool intersects(Point2D a, Point2D b, Point2D c, Point2D d, double eps) {
   const int o1 = orientation(a, b, c, eps), o2 = orientation(a, b, d, eps);
   const int o3 = orientation(c, d, a, eps), o4 = orientation(c, d, b, eps);
   return (o1 != o2 && o3 != o4) || (o1 == 0 && on_segment(a, b, c, eps)) ||
          (o2 == 0 && on_segment(a, b, d, eps)) || (o3 == 0 && on_segment(c, d, a, eps)) ||
          (o4 == 0 && on_segment(c, d, b, eps));
 }
-}  // namespace
-
 std::string validate_search_area(const Area& area, double swath_width, double altitude) {
   if (area.corners.size() < 3) return "search area must contain at least 3 vertices.";
   if (!std::isfinite(swath_width) || swath_width <= 0.0)

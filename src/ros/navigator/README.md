@@ -31,6 +31,7 @@ Vertices must be finite and ordered around a simple, non-self-intersecting bound
   | `altitude_tolerance` | 0.3 | maximum altitude error for completion [m] |
 
 * `follow_segment(a, b, px, py, pz, params)`: velocity command that tracks the line from `a` to `b`. Waypoints use z-up altitude; the position `px, py, pz` is in PX4 local NED.
+* `heading_to(target, px, py)`: yaw in radians from the current horizontal position toward a waypoint.
 
 ## Use
 

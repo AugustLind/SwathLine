@@ -26,7 +26,7 @@ private:
       uint16_t command, float param1 = 0.0f, float param2 = 0.0f, float param4 = 0.0f,
       float param5 = 0.0f, float param6 = 0.0f, float param7 = 0.0f);
   void publish_offboard_control_mode(ControlMode mode = ControlMode::POSITION);
-  void publish_trajectory_setpoint(const Waypoint& target);
+  void publish_trajectory_setpoint(const Waypoint& target, float yaw);
   void publish_velocity_setpoint(const VelocityCmd& cmd);
   bool local_position_fresh() const;
   bool reached_waypoint(const Waypoint& target) const;

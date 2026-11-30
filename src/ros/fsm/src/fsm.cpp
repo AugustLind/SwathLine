@@ -117,10 +117,11 @@ void FSM::publish_offboard_control_mode(ControlMode mode) {
   offboard_control_mode_pub_->publish(msg);
 }
 
-void FSM::publish_trajectory_setpoint(const Waypoint& target) {
+void FSM::publish_trajectory_setpoint(const Waypoint& target, float yaw) {
   px4_msgs::msg::TrajectorySetpoint msg{};
   msg.position = {
       static_cast<float>(target.x), static_cast<float>(target.y), static_cast<float>(-target.z)};
+  msg.yaw = yaw;
   msg.timestamp = this->get_clock()->now().nanoseconds() / 1000;
   trajectory_setpoint_pub_->publish(msg);
 }

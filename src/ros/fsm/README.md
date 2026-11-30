@@ -33,7 +33,7 @@ The request is rejected while a mission is running or pending. `./stack mission`
 
 | Mode | Setpoint publisher | Used by |
 | --- | --- | --- |
-| `ControlMode::POSITION` (default) | `publish_trajectory_setpoint(Waypoint)` | `RETURN` |
+| `ControlMode::POSITION` (default) | `publish_trajectory_setpoint(Waypoint, yaw)` | `RETURN` |
 | `ControlMode::VELOCITY` | `publish_velocity_setpoint(VelocityCmd)`, with position fields set to NaN | `SEARCH` |
 
 ## Parameters

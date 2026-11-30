@@ -3,6 +3,7 @@
 #include <stdexcept>
 
 #include "navigator/lawnmower.hpp"
+#include "navigator/path_follower.hpp"
 
 TEST(Lawnmower, CoversRectangleAlongItsLongAxis) {
   Area area{{{0, 0}, {20, 0}, {20, 20}, {0, 20}}};
@@ -39,4 +40,10 @@ TEST(Lawnmower, RejectsInvalidGeometryAndMissionParameters) {
                   Area{{{1e9, 1e9}, {1e9 + 4, 1e9}, {1e9 + 4, 1e9 + 4}, {1e9, 1e9 + 4}}}, 1.0, 2.0)
                   .empty());
   EXPECT_THROW(generate_lawnmower(good, -1.0, 2.0), std::invalid_argument);
+}
+
+TEST(PathFollower, HeadingToHomeFollowsDirectionOfTravel) {
+  const Waypoint home{0.0, 0.0, 10.0};
+  EXPECT_NEAR(heading_to(home, 3.0f, 4.0f), std::atan2(-4.0f, -3.0f), 1e-6);
+  EXPECT_NEAR(heading_to(home, 0.0f, -2.0f), static_cast<float>(M_PI_2), 1e-6);
 }
