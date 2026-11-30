@@ -6,8 +6,11 @@ A small header/library package for coverage path planning and path following. It
 
 `include/navigator/lawnmower.hpp`:
 
-* `Point2D`, `Area` (a polygon of corners in the local NED frame; a rectangle is an `Area` with four corners), `Waypoint` (x, y, z).
-* `generate_lawnmower(area, swath_width, altitude)`: generates a boustrophedon ("lawnmower") coverage path across `area`, with parallel legs spaced at most `swath_width` apart and legs on both boundaries, at a fixed `altitude`. Expects `area.corners` in `{bottom_left, bottom_right, top_left, top_right}` order.
+* `Point2D`, `Area` (an ordered polygon in local NED x/y; `z` is ignored), `Waypoint` (x, y, z).
+* `validate_search_area(area, swath_width, altitude)`: returns an empty string for a valid mission request or a useful rejection reason.
+* `generate_lawnmower(area, swath_width, altitude)`: generates deterministic boustrophedon coverage legs parallel to the polygon's principal long axis. Legs remain inside the polygon and adjacent sweep lines are no farther apart than `swath_width`. Concave sweep lines may produce multiple legs; transit between legs may leave the polygon. Invalid requests throw `std::invalid_argument`.
+
+Vertices must be finite and ordered around a simple, non-self-intersecting boundary, with at least three vertices and non-zero area. Either winding is accepted. Do not repeat the first vertex at the end. Swath width and altitude must be finite and positive.
 
 `include/navigator/path_follower.hpp`:
 
@@ -36,7 +39,7 @@ A small header/library package for coverage path planning and path following. It
 #include "navigator/path_follower.hpp"
 
 Area area;
-area.corners = {{0, 0}, {50, 0}, {0, 100}, {50, 100}};
+area.corners = {{0, 0}, {50, 0}, {50, 100}, {0, 100}};
 std::vector<Waypoint> path = generate_lawnmower(area, /*swath_width=*/5.0, /*altitude=*/10.0);
 
 // Every control tick, follow the current segment and advance when it is done.
