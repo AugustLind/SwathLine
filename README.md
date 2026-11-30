@@ -109,6 +109,19 @@ ros2 topic hz /camera/image_raw
 ros2 topic echo /camera/camera_info --once
 ```
 
+## Simulated range finder
+
+The default `gz_x500_depth_range` model combines PX4's forward-facing `gz_x500_depth` camera with the downward-facing lidar geometry from `gz_x500_lidar_down`. Bringup bridges its one-beam Gazebo scan as `/range/down` (`sensor_msgs/msg/Range`), in meters, with frame ID `lidar_sensor_link`. The lidar measures 0.1–100 m. This is sensor output only and does not affect flight control.
+
+While SITL and `./stack launch` are running, inspect the readings from `./stack shell`:
+
+```bash
+ros2 topic type /range/down
+ros2 topic echo /range/down
+```
+
+Set `range_finder.ros__parameters.enabled` to `false` in `config/ros/drone_params.yaml` and restart `./stack launch` to omit the ROS range output.
+
 To launch only the camera from a sourced ROS workspace:
 
 ```bash

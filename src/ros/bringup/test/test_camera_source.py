@@ -1,5 +1,5 @@
 import pytest
-from bringup.camera_source import select_camera_source
+from bringup.camera_source import select_camera_source, select_range_source
 
 
 def test_disabled_camera_selects_no_topics():
@@ -44,3 +44,15 @@ def test_sim_camera_requires_nonempty_topics(config):
 def test_unknown_camera_source_has_clear_error():
     with pytest.raises(ValueError, match="Unknown camera_source 'usb'; expected"):
         select_camera_source({"camera_source": "usb"})
+
+
+def test_range_finder_defaults_enabled_and_requires_gazebo_topic_and_frame():
+    with pytest.raises(ValueError, match="requires gz_topic"):
+        select_range_source({})
+    assert select_range_source({"enabled": False}) is None
+    with pytest.raises(ValueError, match="requires frame_id"):
+        select_range_source({"gz_topic": "/range"})
+    assert (
+        select_range_source({"gz_topic": "/range", "frame_id": "lidar_sensor_link"})
+        == "/range"
+    )
