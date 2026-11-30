@@ -1,0 +1,143 @@
+name: ROS CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  ros2-build-and-test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ros-tooling/setup-ros@v0.7
+        with:
+          required-ros-distributions: jazzy
+
+      - name: Check out matching PX4 message definitions
+        uses: actions/checkout@v4
+        with:
+          repository: PX4/px4_msgs
+          ref: release/1.17
+          path: px4_msgs_ws/src/px4_msgs
+
+      - name: Install ROS dependencies
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes python3-colcon-common-extensions python3-rosdep ccache clang-tidy
+          sudo rosdep init 2>/dev/null || true
+
+      - name: Resolve rosdep cache week
+        id: rosdep-week
+        shell: bash
+        run: echo "week=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore rosdep metadata cache
+        id: rosdep-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.ros/rosdep/sources.cache
+          key: rosdep-ubuntu-24.04-jazzy-${{ steps.rosdep-week.outputs.week }}
+          restore-keys: rosdep-ubuntu-24.04-jazzy-
+
+      - name: Update rosdep definitions
+        if: steps.rosdep-cache.outputs.cache-hit != 'true'
+        run: rosdep update
+
+      - name: Save rosdep metadata cache
+        if: steps.rosdep-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.ros/rosdep/sources.cache
+          key: rosdep-ubuntu-24.04-jazzy-${{ steps.rosdep-week.outputs.week }}
+
+      - name: Install package dependencies
+        run: rosdep install --from-paths src/ros px4_msgs_ws/src --ignore-src --rosdistro jazzy -y
+
+      - name: Resolve PX4 message revision
+        id: px4
+        shell: bash
+        run: echo "sha=$(git -C px4_msgs_ws/src/px4_msgs rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore PX4 message install cache
+        id: px4-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: px4_msgs_ws/install
+          key: px4-msgs-ubuntu-24.04-ros-jazzy-${{ steps.px4.outputs.sha }}
+
+      - name: Build matching PX4 message definitions
+        if: steps.px4-cache.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          colcon --log-base px4_msgs_ws/log build \
+            --base-paths px4_msgs_ws/src \
+            --build-base px4_msgs_ws/build \
+            --install-base px4_msgs_ws/install \
+            --event-handlers console_direct+
+
+      - name: Save PX4 message install cache
+        if: steps.px4-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: px4_msgs_ws/install
+          key: px4-msgs-ubuntu-24.04-ros-jazzy-${{ steps.px4.outputs.sha }}
+
+      - name: Restore C++ compiler cache
+        id: ccache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/ccache
+          key: ccache-ubuntu-24.04-jazzy-${{ github.sha }}
+          restore-keys: ccache-ubuntu-24.04-jazzy-
+
+      - name: Build ROS workspace
+        env:
+          CCACHE_DIR: ${{ runner.temp }}/ccache
+        shell: bash
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          source px4_msgs_ws/install/setup.bash
+          ccache --max-size=500M
+          ccache --zero-stats
+          colcon --log-base log build --base-paths src/ros \
+            --cmake-args \
+              -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+              -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            --event-handlers console_direct+
+          ccache --show-stats
+
+      - name: Save C++ compiler cache
+        if: steps.ccache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/ccache
+          key: ccache-ubuntu-24.04-jazzy-${{ github.sha }}
+
+      - name: Run clang-tidy
+        shell: bash
+        run: |
+          ./scripts/clang/clang_tidy.sh
+
+      - name: Run package tests
+        shell: bash
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          source px4_msgs_ws/install/setup.bash
+          source install/setup.bash
+          colcon test --base-paths src/ros --event-handlers console_direct+ \
+            --ctest-args -E '^(lint_cmake|uncrustify)$'
+          colcon test-result --verbose
+
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run repository lint and format checks
+        uses: pre-commit/action@v3.0.1
+        with:
+          extra_args: --all-files
