@@ -36,7 +36,7 @@ jobs:
 
       - name: Restore rosdep metadata cache
         id: rosdep-cache
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: ~/.ros/rosdep/sources.cache
           key: rosdep-ubuntu-24.04-jazzy-${{ steps.rosdep-week.outputs.week }}
@@ -45,6 +45,13 @@ jobs:
       - name: Update rosdep definitions
         if: steps.rosdep-cache.outputs.cache-hit != 'true'
         run: rosdep update
+
+      - name: Save rosdep metadata cache
+        if: steps.rosdep-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.ros/rosdep/sources.cache
+          key: rosdep-ubuntu-24.04-jazzy-${{ steps.rosdep-week.outputs.week }}
 
       - name: Install package dependencies
         run: rosdep install --from-paths src/ros px4_msgs_ws/src --ignore-src --rosdistro jazzy -y
@@ -80,7 +87,8 @@ jobs:
           key: px4-msgs-ubuntu-24.04-ros-jazzy-${{ steps.px4.outputs.sha }}
 
       - name: Restore C++ compiler cache
-        uses: actions/cache@v4
+        id: ccache
+        uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/ccache
           key: ccache-ubuntu-24.04-jazzy-${{ github.sha }}
@@ -101,6 +109,13 @@ jobs:
               -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
             --event-handlers console_direct+
           ccache --show-stats
+
+      - name: Save C++ compiler cache
+        if: steps.ccache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/ccache
+          key: ccache-ubuntu-24.04-jazzy-${{ github.sha }}
 
       - name: Run clang-tidy
         shell: bash
