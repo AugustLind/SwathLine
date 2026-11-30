@@ -100,12 +100,8 @@ RUN apt-get update && apt-get install --yes \
 RUN /opt/ros/jazzy/lib/mavros/install_geographiclib_datasets.sh
 
 # Python dev/lint tools
-RUN pip3 install --no-cache-dir \
-    black==24.8.0 \
-    flake8==7.1.1 \
-    isort==5.13.2 \
-    mypy==1.11.2 \
-    pre-commit==3.8.0
+COPY requirements-dev.txt /tmp/requirements-dev.txt
+RUN pip3 install --no-cache-dir -r /tmp/requirements-dev.txt
 
 # Non-root dev user, UID/GID matched to the host so bind-mounted files stay writable.
 # Drop the base image's ubuntu user (UID 1000) so the UID resolves to developer and

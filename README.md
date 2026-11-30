@@ -10,13 +10,22 @@ A base frame for testing your own drone autonomy code against PX4 SITL + Gazebo.
 * `src/ros/bringup`: `drone.launch.py`, which starts the drone nodes with their parameters.
 
 ## Config
-
 ```
 config/
 ├── colcon/   colcon_defaults.yaml (build defaults)
 ├── docker/   compose files (base, nvidia, dri)
 ├── ros/      drone_params.yaml (ROS node parameters)
 └── sim/      sim.env (PX4 SITL settings)
+```
+
+## Python development tools
+
+Install the pinned Python development tools locally in a virtual environment:
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements-dev.txt
 ```
 
 ## Running the sim
