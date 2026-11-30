@@ -6,7 +6,7 @@ on:
     branches: [main]
 
 jobs:
-  build-and-check:
+  ros2-build-and-test:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -131,6 +131,11 @@ jobs:
           colcon test --base-paths src/ros --event-handlers console_direct+ \
             --ctest-args -E '^(lint_cmake|uncrustify)$'
           colcon test-result --verbose
+
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
 
       - name: Run repository lint and format checks
         uses: pre-commit/action@v3.0.1
