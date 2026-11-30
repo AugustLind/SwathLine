@@ -26,7 +26,8 @@ Usage: $(basename "$0") <image|up|shell|sim|build|launch|mission|lint|format|gpu
   launch  launch the drone stack (bringup/drone.launch.py) in sim_container so it
           is ready for the start_search service; extra args are passed through,
           e.g. ./stack launch params_file:=/workspace/my_params.yaml
-  mission start the mission by calling /fsm_node/start_search in sim_container
+  mission [WIDTH [HEIGHT [SWATH_WIDTH [ALTITUDE]]]]
+          start a rectangular mission (defaults: 20 20 4 10)
   lint    run clang-tidy over src/ in sim_container (needs ./stack build first)
   format  run the pre-commit clang-format hook on all files, on the host, so the
           clang-format version matches the commit hook
@@ -118,7 +119,12 @@ case "${1:-}" in
         "${compose[@]}" exec --user "$CONTAINER_USERNAME" sim /workspace/scripts/container/drone_launch.sh "$@"
         ;;
     mission)
-        "${compose[@]}" exec --user "$CONTAINER_USERNAME" sim /workspace/scripts/container/mission_launch.sh
+        shift
+        if (( $# > 4 )); then
+            usage >&2
+            exit 2
+        fi
+        "${compose[@]}" exec --user "$CONTAINER_USERNAME" sim /workspace/scripts/container/mission_launch.sh "$@"
         ;;
     lint)
         "${compose[@]}" exec --user "$CONTAINER_USERNAME" sim bash -c \
