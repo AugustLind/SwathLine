@@ -24,15 +24,34 @@ jobs:
           rosdep update
           rosdep install --from-paths src/ros --ignore-src --rosdistro jazzy -y
 
+      - name: Check out matching PX4 message definitions
+        uses: actions/checkout@v4
+        with:
+          repository: PX4/px4_msgs
+          ref: release/1.17
+          path: px4_msgs_ws/src/px4_msgs
+
+      - name: Resolve PX4 message revision
+        id: px4
+        shell: bash
+        run: echo "sha=$(git -C px4_msgs_ws/src/px4_msgs rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore PX4 message install cache
+        id: px4-cache
+        uses: actions/cache@v4
+        with:
+          path: px4_msgs_ws/install
+          key: px4-msgs-ubuntu-24.04-ros-jazzy-${{ steps.px4.outputs.sha }}
+
       - name: Build matching PX4 message definitions
+        if: steps.px4-cache.outputs.cache-hit != 'true'
         shell: bash
         run: |
-          git clone --depth 1 --branch release/1.17 https://github.com/PX4/px4_msgs.git "$RUNNER_TEMP/px4_msgs_ws/src/px4_msgs"
           source /opt/ros/jazzy/setup.bash
-          colcon --log-base "$RUNNER_TEMP/px4_msgs_ws/log" build \
-            --base-paths "$RUNNER_TEMP/px4_msgs_ws/src" \
-            --build-base "$RUNNER_TEMP/px4_msgs_ws/build" \
-            --install-base "$RUNNER_TEMP/px4_msgs_ws/install" \
+          colcon --log-base px4_msgs_ws/log build \
+            --base-paths px4_msgs_ws/src \
+            --build-base px4_msgs_ws/build \
+            --install-base px4_msgs_ws/install \
             --event-handlers console_direct+
 
       - name: Build ROS workspace
