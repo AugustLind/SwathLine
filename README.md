@@ -54,6 +54,10 @@ HEADLESS=0 ./stack sim
 
 The vehicle model, Micro XRCE-DDS Agent port and PX4 parameters are set in [`config/sim/sim.env`](config/sim/sim.env). Add a PX4 parameter as `PX4_PARAM_<NAME>=<value>`. Changes apply on the next `./stack sim`, no rebuild or restart needed.
 
+The default Gazebo world is PX4's `default` world. To use the repo-owned obstacle course, change `PX4_GZ_WORLD=default` to `PX4_GZ_WORLD=obstacle_course` in `config/sim/sim.env`, then run `./stack sim` (use `HEADLESS=0 ./stack sim` to view it). In Gazebo, use the orbit/pan controls to inspect the static colored blocks, pillar, and wall around the takeoff area. The world includes visual and collision geometry for each obstacle; it does not add obstacle avoidance to the flight controller, so the example mission may collide with them.
+
+![Top-down and elevation diagrams of the obstacle course](docs/figures/obstacle-course-layout.png)
+
 ROS 2 uses Cyclone DDS (`RMW_IMPLEMENTATION=rmw_cyclonedds_cpp`, set in the `Dockerfile`). The Micro XRCE-DDS Agent uses Fast DDS internally and talks to the ROS 2 nodes over standard DDS.
 
 GPU acceleration is auto-detected, nvidia (via the NVIDIA Container Toolkit), dri (Intel/AMD, via `/dev/dri`), or software rendering as a fallback. Override with e.g. `SIM_GPU=dri ./stack up`. GPU access is assigned when the container is created, so run `./stack down` then `./stack up` again after changing modes.
