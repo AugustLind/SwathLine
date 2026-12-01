@@ -25,6 +25,8 @@ setup(
         ],
     },
     entry_points={
-        "console_scripts": [],
+        "console_scripts": [
+            "simulated_range_finder = bringup.range_finder:main",
+        ],
     },
 )

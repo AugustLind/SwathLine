@@ -46,5 +46,17 @@ def generate_launch_description():
                     "log_level": log_level,
                 }.items(),
             ),
+            IncludeLaunchDescription(
+                PythonLaunchDescriptionSource(
+                    PathJoinSubstitution(
+                        [
+                            FindPackageShare("bringup"),
+                            "launch",
+                            "range_finder.launch.py",
+                        ]
+                    )
+                ),
+                launch_arguments={"params_file": params_file}.items(),
+            ),
         ]
     )

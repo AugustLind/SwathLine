@@ -17,3 +17,15 @@ def select_camera_source(camera):
     raise ValueError(
         f"Unknown camera_source {source!r}; expected disabled, sim, or hardware"
     )
+
+
+def select_range_source(range_finder):
+    """Return the configured Gazebo range topic, or None when disabled."""
+    if not range_finder.get("enabled", True):
+        return None
+    topic = range_finder.get("gz_topic")
+    if not topic:
+        raise ValueError("Enabled range finder requires gz_topic")
+    if not range_finder.get("frame_id"):
+        raise ValueError("Enabled range finder requires frame_id")
+    return topic
