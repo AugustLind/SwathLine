@@ -19,6 +19,20 @@ def select_camera_source(camera):
     )
 
 
+def select_depth_topics(camera):
+    """Allow existing RGB-only configs; require both depth topics when supplied."""
+    image = camera.get("gz_depth_image_topic")
+    info = camera.get("gz_depth_camera_info_topic")
+    if image is None and info is None:
+        return None
+    if not image or not info:
+        raise ValueError(
+            "Sim depth camera requires gz_depth_image_topic and "
+            "gz_depth_camera_info_topic"
+        )
+    return image, info
+
+
 def select_range_source(range_finder):
     """Return the configured Gazebo range topic, or None when disabled."""
     if not range_finder.get("enabled", True):

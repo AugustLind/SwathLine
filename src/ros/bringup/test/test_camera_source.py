@@ -1,5 +1,26 @@
 import pytest
-from bringup.camera_source import select_camera_source, select_range_source
+from bringup.camera_source import (
+    select_camera_source,
+    select_depth_topics,
+    select_range_source,
+)
+
+
+def test_rgb_only_config_remains_supported():
+    assert select_depth_topics({}) is None
+
+
+def test_depth_requires_image_and_its_own_calibration():
+    config = {
+        "gz_depth_image_topic": "/depth_camera",
+        "gz_depth_camera_info_topic": "/camera_info",
+    }
+    assert select_depth_topics(config) == ("/depth_camera", "/camera_info")
+    for key, value in config.items():
+        with pytest.raises(ValueError, match="Sim depth camera requires"):
+            select_depth_topics({key: value})
+        with pytest.raises(ValueError, match="Sim depth camera requires"):
+            select_depth_topics({**config, key: ""})
 
 
 def test_disabled_camera_selects_no_topics():

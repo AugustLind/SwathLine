@@ -3,6 +3,8 @@ camera_bringup:
     camera_source: sim
     gz_image_topic: /world/default/model/x500_depth_0/link/camera_link/sensor/IMX214/image
     gz_camera_info_topic: /world/default/model/x500_depth_0/link/camera_link/sensor/IMX214/camera_info
+    gz_depth_image_topic: /depth_camera
+    gz_depth_camera_info_topic: /camera_info
 
 camera_node:
   ros__parameters:
