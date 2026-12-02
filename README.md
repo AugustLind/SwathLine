@@ -132,6 +132,11 @@ ros2 topic hz /camera/image_raw
 ros2 topic echo /camera/camera_info --once
 ```
 
+The sim source also publishes `/camera/depth/image_raw` and
+`/camera/depth/camera_info`. See the [forward depth camera guide](docs/depth-camera.md)
+for topic configuration, pixel-to-3D conversion, timestamps, frame conventions,
+verification commands, and native sensor noise support.
+
 ## Simulated range finder
 
 The default `gz_x500_depth_range` model combines PX4's forward-facing `gz_x500_depth` camera with the downward-facing lidar geometry from `gz_x500_lidar_down`. Bringup bridges its one-beam Gazebo scan as `/range/down` (`sensor_msgs/msg/Range`), in meters, with frame ID `lidar_sensor_link`. The lidar measures 0.1–100 m. This is sensor output only and does not affect flight control.

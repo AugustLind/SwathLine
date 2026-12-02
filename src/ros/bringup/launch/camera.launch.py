@@ -1,5 +1,5 @@
 import yaml
-from bringup.camera_source import select_camera_source
+from bringup.camera_source import select_camera_source, select_depth_topics
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, OpaqueFunction
 from launch.substitutions import LaunchConfiguration
@@ -19,6 +19,19 @@ def launch_camera(context):
     if source == "disabled":
         return []
     if source == "sim":
+        depth = select_depth_topics(camera)
+        depth_arguments = []
+        depth_remappings = []
+        if depth:
+            depth_image, depth_info = depth
+            depth_arguments = [
+                f"{depth_image}@sensor_msgs/msg/Image[gz.msgs.Image",
+                f"{depth_info}@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo",
+            ]
+            depth_remappings = [
+                (depth_image, "/camera/depth/image_raw"),
+                (depth_info, "/camera/depth/camera_info"),
+            ]
         return [
             Node(
                 package="ros_gz_bridge",
@@ -28,6 +41,7 @@ def launch_camera(context):
                 arguments=[
                     f"{image_topic}@sensor_msgs/msg/Image[gz.msgs.Image",
                     f"{info_topic}@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo",
+                    *depth_arguments,
                     "--ros-args",
                     "--log-level",
                     log_level,
@@ -35,6 +49,7 @@ def launch_camera(context):
                 remappings=[
                     (image_topic, "/camera/image_raw"),
                     (info_topic, "/camera/camera_info"),
+                    *depth_remappings,
                 ],
             )
         ]
