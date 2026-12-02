@@ -22,6 +22,7 @@ def launch_camera(context):
         depth = select_depth_topics(camera)
         depth_arguments = []
         depth_remappings = []
+        depth_nodes = []
         if depth:
             depth_image, depth_info = depth
             depth_arguments = [
@@ -31,6 +32,16 @@ def launch_camera(context):
             depth_remappings = [
                 (depth_image, "/camera/depth/image_raw"),
                 (depth_info, "/camera/depth/camera_info"),
+            ]
+            depth_nodes = [
+                Node(
+                    package="bringup",
+                    executable="depth_obstacles",
+                    name="depth_obstacles",
+                    output="screen",
+                    parameters=[params_file],
+                    arguments=["--ros-args", "--log-level", log_level],
+                )
             ]
         return [
             Node(
@@ -51,7 +62,8 @@ def launch_camera(context):
                     (info_topic, "/camera/camera_info"),
                     *depth_remappings,
                 ],
-            )
+            ),
+            *depth_nodes,
         ]
     if source == "hardware":
         return [

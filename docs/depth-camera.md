@@ -53,3 +53,29 @@ with each evaluation. This is a rendering noise model, not a model of stereo
 matching failures, dropouts, or distance-dependent uncertainty. This change adds
 no noise processor or repeatability guarantee for random samples; distribution
 and repeatability measurements remain part of #5.
+
+## Static obstacle points
+
+With sim depth configured, `camera.launch.py` also starts `depth_obstacles`.
+It publishes `/camera/depth/obstacles` (`sensor_msgs/msg/PointCloud2`, XYZ float32)
+using sensor-data QoS. Subscribe with best-effort QoS. An empty view produces a
+zero-point cloud so consumers can distinguish it from missing sensor input.
+
+The converter pairs depth Image and CameraInfo by **exact simulation timestamp**
+with a bounded queue of 10. It requires matching `camera_link` headers, dimensions,
+valid focal lengths, and `32FC1` depth. Malformed pairs are dropped with a throttled
+warning. It respects row padding and byte order. It excludes non-finite readings
+and depths outside 0.2–19.1 m, inclusive; set `min_depth` and `max_depth` under
+`depth_obstacles.ros__parameters` if the source sensor's clipping limits change.
+
+Each valid pixel becomes `(z, -(u-cx)*z/fx, -(v-cy)*z/fy)` in the physical
+`camera_link` frame (forward, left, up). The cloud retains the depth image's frame
+and timestamp. It adds no noise, smoothing, voxel reduction, world transform,
+route selection, or flight commands. Ground and other visible surfaces are
+included; consumers must apply their own clearance and planning policy.
+
+```bash
+ros2 topic echo /camera/depth/obstacles --once --no-arr --qos-reliability best_effort
+# Standalone converter, with the depth bridge already running:
+ros2 run bringup depth_obstacles
+```

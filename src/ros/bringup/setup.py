@@ -26,6 +26,7 @@ setup(
     },
     entry_points={
         "console_scripts": [
+            "depth_obstacles = bringup.depth_obstacles:main",
             "simulated_range_finder = bringup.range_finder:main",
         ],
     },
