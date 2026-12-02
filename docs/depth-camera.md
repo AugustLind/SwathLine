@@ -79,3 +79,24 @@ ros2 topic echo /camera/depth/obstacles --once --no-arr --qos-reliability best_e
 # Standalone converter, with the depth bridge already running:
 ros2 run bringup depth_obstacles
 ```
+
+### Verification evidence (#22)
+
+Checked in the Jazzy sim container on 2026-12-02 with Gazebo Sim 8.11.0:
+
+- Built bringup and passed all 32 bringup tests with real ROS messages. The full
+  workspace test run passed with CI's `lint_cmake` / `uncrustify` exclusions.
+  Running those excluded checks separately exposes existing C++/CMake formatting
+  failures outside this change.
+- Loaded `config/sim/worlds/obstacle_course.sdf` with the stock OakD-Lite camera
+  held static at world `(0, 0, 1)`, facing +X, and launched the actual
+  `camera.launch.py` bridge and converter. The first block's front face is at
+  world X=7 m. A best-effort subscriber received 156,805 points, including 9,801
+  front-face points within the central ±0.8 m in Y and Z. Their median forward
+  coordinate was 6.988 m, within the 0.04 m check tolerance.
+- Repeated with native depth-camera Gaussian noise (mean 0 m, stddev 0.02 m).
+  The front-face median was 6.987 m; its measured standard deviation was between
+  0.01 and 0.04 m. Every published forward coordinate equaled the corresponding
+  valid input float32 depth exactly in both runs, and cloud/image headers matched.
+  These checks establish measurement preservation; they do not establish random
+  sequence repeatability or a full sensor noise characterization.
