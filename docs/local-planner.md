@@ -48,34 +48,29 @@ field of view and tracking error limit the observed clearance in both cases.
 
 ## Gazebo obstacle course
 
-The course is `config/sim/worlds/obstacle_course.sdf`. It includes the sensor
-systems and geodetic settings needed by PX4. Start Gazebo inside the sim
-container before PX4, using Gazebo's seeded server mode and the stock models.
+The course is `config/sim/worlds/obstacle_course.sdf`. Launch the depth
+control from the repository root with the same seed used for the noisy trial.
 
 ```bash
-source /workspace/scripts/container/source.sh
-set -a
-source /workspace/config/sim/sim.env
-set +a
-px4_dir=/opt/PX4-Autopilot
-export GZ_SIM_RESOURCE_PATH="$GZ_SIM_RESOURCE_PATH:$px4_dir/Tools/simulation/gz/models"
-export PX4_GZ_WORLD=obstacle_course PX4_SYS_AUTOSTART=4002 HEADLESS=1
-gz sim --seed 24 -r -s --headless-rendering /workspace/config/sim/worlds/obstacle_course.sdf &
-MicroXRCEAgent udp4 -p 8888 &
-cd "$px4_dir/build/px4_sitl_default/rootfs"
-../bin/px4 -d
+PX4_GZ_WORLD=obstacle_course SIM_NOISE_SEED=24 SIM_DEPTH_STDDEV=0 ./stack sim
 ```
 
-Connect a local ground station so PX4 receives a heartbeat. In a second shell,
-launch with a copy of `config/ros/drone_params.yaml` using
-`return_altitude: 1.5`. The stock course block spans east 7–9 m and is 2 m high.
-The mission below uses NED coordinates and crosses the block's east–west span
-during both search and return. For a depth-only evaluation, bind the configured
-RGB topics to unused names to avoid transferring the separate RGB stream.
+Connect a local ground station so PX4 receives a heartbeat. In `./stack shell`,
+make a course-specific copy of the ROS parameters. The seeded launch uses the
+configured `x500_depth_range` vehicle. Point RGB and range at that model in
+the course world. The explicit depth topic names are the same in both worlds.
 
 ```bash
-ros2 launch bringup drone.launch.py params_file:=/tmp/issue24-params.yaml log_level:=fsm_node:=debug
+sed -e 's@/world/default/model/x500_depth_0/@/world/obstacle_course/model/x500_depth_range_0/@g' \
+    -e 's@/world/default/model/x500_depth_range_0/@/world/obstacle_course/model/x500_depth_range_0/@g' \
+    -e 's/return_altitude: 10.0/return_altitude: 1.5/' \
+    /workspace/config/ros/drone_params.yaml > /tmp/obstacle-course-params.yaml
+ros2 launch bringup drone.launch.py params_file:=/tmp/obstacle-course-params.yaml log_level:=fsm_node:=debug
 ```
+
+In a separate shell, send the same mission for each run. The block spans east
+7–9 m and is 2 m high. The mission crosses its east–west span during search
+and return.
 
 ```bash
 ros2 service call /fsm_node/start_search drone_interface/srv/StartSearch \
@@ -84,17 +79,14 @@ ros2 topic info /fmu/in/trajectory_setpoint
 gz topic -e -t /world/obstacle_course/dynamic_pose/info --json-output
 ```
 
-For the noisy run, copy the stock `OakD-Lite` model into a separate models
-directory and prepend it to `GZ_SIM_RESOURCE_PATH`. In the `StereoOV7251`
-depth sensor's `camera` block add
-`<noise type="gaussian"><mean>0.0</mean><stddev>0.02</stddev></noise>`.
-Restart Gazebo and PX4 with the same seed and mission. The seed controls
-Gazebo's configured random source. Rendering and flight trajectories can
-still vary between runs.
+For the noisy run, restart the simulator with the same world and seed and set
+`SIM_DEPTH_STDDEV=0.02`. See [seeded sensor noise](depth-camera.md#seeded-sitl-sensor-noise)
+for the other settings and measurement repeatability.
 
 ### Issue 24 verification
 
-Both seeded flights on Gazebo Harmonic 8.11.0 passed the first block during
+Both seeded flights on Gazebo Harmonic 8.11.0 used the stock x500 depth model
+before the seeded launcher was added. They passed the first block during
 search and return, then landed and disarmed. Clearance is the minimum sampled
 distance from the Gazebo vehicle model origin to the first block's collision
 box. Planning time measures the local planner call.
