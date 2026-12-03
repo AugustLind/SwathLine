@@ -2,6 +2,8 @@
 
 A small header/library package for coverage path planning and path following. It provides a `navigator` CMake target rather than a ROS node that other packages (currently `fsm`) link against.
 
+For fixed-obstacle local planning, see the [local planner design and API contract](../../../docs/local-planner.md).
+
 ## API
 
 `include/navigator/lawnmower.hpp`:

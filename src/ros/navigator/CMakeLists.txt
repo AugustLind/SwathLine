@@ -7,7 +7,8 @@ endif()
 
 find_package(ament_cmake REQUIRED)
 
-add_library(navigator src/lawnmower.cpp src/path_follower.cpp)
+add_library(navigator src/lawnmower.cpp src/path_follower.cpp
+                      src/local_planner.cpp)
 
 target_include_directories(
   navigator PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
@@ -29,6 +30,8 @@ if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
   ament_add_gtest(test_lawnmower test/test_lawnmower.cpp)
   target_link_libraries(test_lawnmower navigator)
+  ament_add_gtest(test_local_planner test/test_local_planner.cpp)
+  target_link_libraries(test_local_planner navigator)
   find_package(ament_lint_auto REQUIRED)
   set(ament_cmake_copyright_FOUND TRUE)
   set(ament_cmake_cpplint_FOUND TRUE)
