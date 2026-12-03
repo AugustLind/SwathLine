@@ -12,6 +12,7 @@
   <exec_depend>fsm</exec_depend>
   <exec_depend>python3-yaml</exec_depend>
   <exec_depend>ros_gz_bridge</exec_depend>
+  <exec_depend>rosgraph_msgs</exec_depend>
   <exec_depend>sensor_msgs</exec_depend>
   <exec_depend>sensor_msgs_py</exec_depend>
   <exec_depend>message_filters</exec_depend>

@@ -70,8 +70,10 @@ and depths outside 0.2–19.1 m, inclusive; set `min_depth` and `max_depth` unde
 
 Each valid pixel becomes `(z, -(u-cx)*z/fx, -(v-cy)*z/fy)` in the physical
 `camera_link` frame (forward, left, up). The cloud retains the depth image's frame
-and timestamp. It adds no noise, smoothing, voxel reduction, world transform,
-route selection, or flight commands. Ground and other visible surfaces are
+and timestamp. Standalone camera launch publishes the original projected points.
+Full drone launch replaces occupied 0.12 m voxels with their centers to fit the
+planning loop's transport and processing budget. The FSM increases clearance by
+half the voxel diagonal to cover the points that each center represents. Ground and other visible surfaces are
 included; consumers must apply their own clearance and planning policy.
 
 ```bash

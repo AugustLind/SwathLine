@@ -8,6 +8,11 @@
 namespace navigator {
 namespace {
 
+TEST(LocalPlanner, AltitudeAdjustmentRequiresClearanceAlongTheEntireColumn) {
+  EXPECT_FALSE(altitude_adjustment_clear({}, -5, {{0.3, 0, -2.5}}, {}));
+  EXPECT_TRUE(altitude_adjustment_clear({}, -5, {{1.0, 0, -2.5}, {0, 0, -6}}, {}));
+}
+
 TEST(LocalPlanner, ClearRouteTravelsTowardTargetAndStopsWithoutOvershooting) {
   const auto plan = plan_local_route({}, {}, {2, 0, 0}, {}, 0);
   ASSERT_EQ(plan.status, LocalPlanStatus::advance);

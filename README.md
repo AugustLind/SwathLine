@@ -78,7 +78,7 @@ HEADLESS=0 ./stack sim
 
 The vehicle model, Micro XRCE-DDS Agent port and PX4 parameters are set in [`config/sim/sim.env`](config/sim/sim.env). Add a PX4 parameter as `PX4_PARAM_<NAME>=<value>`. Changes apply on the next `./stack sim`, no rebuild or restart needed.
 
-The default Gazebo world is PX4's `default` world. To use the obstacle course included in this repository, change `PX4_GZ_WORLD=default` to `PX4_GZ_WORLD=obstacle_course` in `config/sim/sim.env`, then run `./stack sim` (use `HEADLESS=0 ./stack sim` to view it). In Gazebo, use the orbit and pan controls to inspect the static colored blocks, pillar, and wall around the takeoff area. The world includes visual and collision geometry for each obstacle. It does not add obstacle avoidance to the flight controller, so the example mission may collide with them.
+The default Gazebo world is PX4's `default` world. The repository also includes a course with static blocks, a pillar, and a wall. When launched with simulated forward depth, the FSM uses the local planner during search and return. See the [obstacle course setup and verification](docs/local-planner.md#gazebo-obstacle-course) for a mission at the height of the obstacles.
 
 ![Obstacle course views from above and from the side](docs/figures/obstacle-course-layout.png)
 

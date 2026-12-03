@@ -1,14 +1,23 @@
 #pragma once
+#include <tf2/LinearMath/Matrix3x3.h>
+#include <tf2/LinearMath/Quaternion.h>
+
+#include <chrono>
 #include <cstdint>
+#include <deque>
 #include <px4_msgs/msg/offboard_control_mode.hpp>
 #include <px4_msgs/msg/trajectory_setpoint.hpp>
 #include <px4_msgs/msg/vehicle_command.hpp>
 #include <px4_msgs/msg/vehicle_local_position.hpp>
+#include <px4_msgs/msg/vehicle_odometry.hpp>
 #include <px4_msgs/msg/vehicle_status.hpp>
+#include <rosgraph_msgs/msg/clock.hpp>
+#include <sensor_msgs/msg/point_cloud2.hpp>
 #include <vector>
 
 #include "drone_interface/srv/start_search.hpp"
 #include "navigator/lawnmower.hpp"
+#include "navigator/local_planner.hpp"
 #include "navigator/path_follower.hpp"
 #include "rclcpp/rclcpp.hpp"
 
@@ -27,7 +36,13 @@ private:
       float param5 = 0.0f, float param6 = 0.0f, float param7 = 0.0f);
   void publish_offboard_control_mode(ControlMode mode = ControlMode::POSITION);
   void publish_trajectory_setpoint(const Waypoint& target, float yaw);
-  void publish_velocity_setpoint(const VelocityCmd& cmd);
+  void publish_velocity_setpoint(
+      const VelocityCmd& cmd, const navigator::NedVector& acceleration = {});
+  void initialize_avoidance();
+  void reset_avoidance_inputs();
+  void record_odometry(const px4_msgs::msg::VehicleOdometry& msg);
+  void update_obstacles();
+  bool follow_avoidance_target(const Waypoint& target, double tolerance);
   bool local_position_fresh() const;
   bool reached_waypoint(const Waypoint& target) const;
 
@@ -66,6 +81,26 @@ private:
   Area search_area_;
   double search_swath_{5.0};
   double mission_altitude_{10.0};
+
+  // Gazebo acquisition time is independent of the PX4 command clock.
+  struct TimedOdometry {
+    int64_t stamp_ns;
+    navigator::NedVector position;
+    navigator::NedVector velocity;
+    tf2::Quaternion attitude;
+  };
+  navigator::LocalPlannerLimits avoidance_limits_;
+  bool avoidance_enabled_{false};
+  int64_t sim_time_ns_{0};
+  std::chrono::steady_clock::time_point clock_received_;
+  std::deque<TimedOdometry> odometry_;
+  uint8_t odometry_reset_counter_{0};
+  sensor_msgs::msg::PointCloud2::ConstSharedPtr pending_cloud_;
+  int64_t cloud_stamp_ns_{0};
+  std::vector<navigator::NedVector> obstacles_;
+  rclcpp::Subscription<rosgraph_msgs::msg::Clock>::SharedPtr clock_sub_;
+  rclcpp::Subscription<px4_msgs::msg::VehicleOdometry>::SharedPtr odometry_sub_;
+  rclcpp::Subscription<sensor_msgs::msg::PointCloud2>::SharedPtr cloud_sub_;
 
   // Search state
   std::vector<Waypoint> search_path_;

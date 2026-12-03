@@ -1,7 +1,16 @@
 """Launch the drone stack so it is ready to accept a mission via /fsm_node/start_search."""
 
+from bringup.camera_source import (
+    load_camera_config,
+    select_camera_source,
+    select_depth_topics,
+)
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.actions import (
+    DeclareLaunchArgument,
+    IncludeLaunchDescription,
+    OpaqueFunction,
+)
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
@@ -9,6 +18,30 @@ from launch_ros.substitutions import FindPackageShare
 
 # Repo-root config/, as bind-mounted in sim_container (see config/docker/compose.yaml).
 DEFAULT_PARAMS = "/workspace/config/ros/drone_params.yaml"
+OBSTACLE_VOXEL_SIZE = 0.12
+
+
+def launch_fsm(context):
+    params_file = LaunchConfiguration("params_file").perform(context)
+    camera = load_camera_config(params_file)
+    source, _, _ = select_camera_source(camera)
+    avoidance_enabled = source == "sim" and select_depth_topics(camera) is not None
+    return [
+        Node(
+            package="fsm",
+            executable="fsm_node",
+            name="fsm_node",
+            output="screen",
+            parameters=[
+                params_file,
+                {
+                    "avoidance_enabled": avoidance_enabled,
+                    "obstacle_voxel_size": OBSTACLE_VOXEL_SIZE,
+                },
+            ],
+            arguments=["--ros-args", "--log-level", LaunchConfiguration("log_level")],
+        )
+    ]
 
 
 def generate_launch_description():
@@ -27,14 +60,7 @@ def generate_launch_description():
                 default_value="info",
                 description="Logging level for the drone nodes",
             ),
-            Node(
-                package="fsm",
-                executable="fsm_node",
-                name="fsm_node",
-                output="screen",
-                parameters=[params_file],
-                arguments=["--ros-args", "--log-level", log_level],
-            ),
+            OpaqueFunction(function=launch_fsm),
             IncludeLaunchDescription(
                 PythonLaunchDescriptionSource(
                     PathJoinSubstitution(
@@ -44,6 +70,7 @@ def generate_launch_description():
                 launch_arguments={
                     "params_file": params_file,
                     "log_level": log_level,
+                    "obstacle_voxel_size": str(OBSTACLE_VOXEL_SIZE),
                 }.items(),
             ),
             IncludeLaunchDescription(
