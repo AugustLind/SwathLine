@@ -44,4 +44,9 @@ LocalPlan plan_local_route(
     const std::vector<NedVector>& obstacles, double cloud_age,
     const LocalPlannerLimits& limits = {});
 
+// Check the observed clearance along a vertical adjustment at the current XY.
+bool altitude_adjustment_clear(
+    const NedVector& position, double target_z, const std::vector<NedVector>& obstacles,
+    const LocalPlannerLimits& limits);
+
 }  // namespace navigator

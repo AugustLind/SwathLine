@@ -1,5 +1,14 @@
 """Camera source configuration validation for bringup."""
 
+import yaml
+
+
+def load_camera_config(params_file):
+    """Read the shared camera configuration used by both launch files."""
+    with open(params_file, encoding="utf-8") as stream:
+        config = yaml.safe_load(stream) or {}
+    return config.get("camera_bringup", {}).get("ros__parameters", {})
+
 
 def select_camera_source(camera):
     """Return the configured source and its required Gazebo topics."""

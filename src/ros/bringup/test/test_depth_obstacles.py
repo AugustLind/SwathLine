@@ -103,3 +103,14 @@ def test_configured_depth_limits_include_endpoints():
     image, info = messages([[1, 2, 3, 4]])
     points = read_points_numpy(depth_cloud(image, info, 2.0, 3.0))
     np.testing.assert_array_equal(points[:, 0], [2, 3])
+
+
+def test_voxel_cloud_collapses_points_within_the_clearance_inflation():
+    image, info = messages([[2.0, 2.01, 2.02]])
+    info.k = [100.0, 0.0, 3.0, 0.0, 100.0, 1.0, 0.0, 0.0, 1.0]
+    dense = read_points_numpy(depth_cloud(image, info))
+    compact = depth_cloud(image, info, voxel_size=0.12)
+    assert compact.header == image.header
+    assert compact.width == 1
+    centers = read_points_numpy(compact)
+    assert np.all(np.linalg.norm(dense - centers, axis=1) <= np.sqrt(3) * 0.06)

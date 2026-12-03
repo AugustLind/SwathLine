@@ -7,8 +7,8 @@ The flight state machine node. Waits for a search mission on its `start_search` 
 * `DISARMED`: waits `disarm_settle_time`, then requests arm once a mission has been accepted.
 * `ARMING`: sends `VEHICLE_CMD_COMPONENT_ARM_DISARM` until PX4 reports armed.
 * `TAKEOFF`: sends `VEHICLE_CMD_NAV_TAKEOFF` in place, up to the mission altitude above home, until the altitude is reached.
-* `SEARCH`: generates a lawnmower coverage path (via the `navigator` package) over the requested area, with an extra first leg from the current position to the first corner. It switches to OFFBOARD mode in velocity control and flies each segment with `follow_segment` (see the [navigator README](../navigator/README.md#path-follower-math) for the math). If `VehicleLocalPosition` is older than `local_position_timeout`, it commands zero velocity until fresh data arrives.
-* `RETURN`: flies back to home at `return_altitude` using a position setpoint, then lands.
+* `SEARCH`: generates a lawnmower coverage path (via the `navigator` package) over the requested area, with an extra first leg from the current position to the first corner. It switches to OFFBOARD mode in velocity control and sends each waypoint to the local planner when simulated depth is enabled. Other camera configurations use the [segment follower](../navigator/README.md#path-follower-math). Stale flight or depth inputs cause a hold.
+* `RETURN`: flies horizontally to home with the planner when simulated depth is enabled, then finishes any altitude adjustment at home before landing. Other camera configurations use a position setpoint at `return_altitude`.
 * `LANDING`: sends `VEHICLE_CMD_NAV_LAND` until PX4 reports disarmed, then goes back to `DISARMED` to wait for the next mission.
 
 The loop runs every `loop_period_ms` (`fsm_loop`, a wall timer).
@@ -33,8 +33,8 @@ The request is rejected while a mission is running or pending. `./stack mission`
 
 | Mode | Setpoint publisher | Used by |
 | --- | --- | --- |
-| `ControlMode::POSITION` (default) | `publish_trajectory_setpoint(Waypoint, yaw)` | `RETURN` |
-| `ControlMode::VELOCITY` | `publish_velocity_setpoint(VelocityCmd)`, with position fields set to NaN | `SEARCH` |
+| `ControlMode::POSITION` (default) | `publish_trajectory_setpoint(Waypoint, yaw)` | `RETURN` without simulated depth |
+| `ControlMode::VELOCITY` | `publish_velocity_setpoint`, with position fields set to NaN | `SEARCH`, `RETURN` with simulated depth |
 
 ## Parameters
 
@@ -52,7 +52,7 @@ Set in [`config/ros/drone_params.yaml`](../../../config/ros/drone_params.yaml).
 ## Interfaces
 
 Publishes: `/fmu/in/vehicle_command`, `/fmu/in/offboard_control_mode`, `/fmu/in/trajectory_setpoint`
-Subscribes: `/fmu/out/vehicle_status_v1`, `/fmu/out/vehicle_local_position_v1`
+Subscribes: `/fmu/out/vehicle_status_v1`, `/fmu/out/vehicle_local_position_v1`. With simulated depth, also subscribes to `/fmu/out/vehicle_odometry`, `/clock`, and `/camera/depth/obstacles`.
 Services: `/fsm_node/start_search`
 
 ## Run

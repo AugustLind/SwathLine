@@ -252,4 +252,17 @@ LocalPlan plan_local_route(
   return fallback;
 }
 
+bool altitude_adjustment_clear(
+    const NedVector& position, double target_z, const std::vector<NedVector>& obstacles,
+    const LocalPlannerLimits& limits) {
+  const NedVector end{position.x, position.y, target_z};
+  if (!finite(position) || !finite(end) || !positive(limits.clearance)) {
+    return false;
+  }
+  const double radius_squared = limits.clearance * limits.clearance;
+  return std::all_of(obstacles.begin(), obstacles.end(), [&](const auto& point) {
+    return finite(point) && segment_distance_squared(point, position, end) > radius_squared;
+  });
+}
+
 }  // namespace navigator

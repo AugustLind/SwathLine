@@ -10,11 +10,15 @@ find_package(rclcpp REQUIRED)
 find_package(px4_msgs REQUIRED)
 find_package(navigator REQUIRED)
 find_package(drone_interface REQUIRED)
+find_package(rosgraph_msgs REQUIRED)
+find_package(sensor_msgs REQUIRED)
+find_package(tf2 REQUIRED)
 
 add_executable(
   fsm_node
   src/main.cpp
   src/fsm.cpp
+  src/avoidance.cpp
   src/states/state_disarm.cpp
   src/states/state_arming.cpp
   src/states/state_takeoff.cpp
@@ -26,7 +30,15 @@ target_include_directories(
   fsm_node PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
                   $<INSTALL_INTERFACE:include>)
 
-ament_target_dependencies(fsm_node rclcpp px4_msgs navigator drone_interface)
+ament_target_dependencies(
+  fsm_node
+  rclcpp
+  px4_msgs
+  navigator
+  drone_interface
+  rosgraph_msgs
+  sensor_msgs
+  tf2)
 
 install(TARGETS fsm_node DESTINATION lib/${PROJECT_NAME})
 

@@ -22,6 +22,8 @@ FSM::FSM() : Node("fsm_node") {
       "/fmu/out/vehicle_local_position_v1", qos,
       std::bind(&FSM::vehicle_local_position_callback, this, std::placeholders::_1));
 
+  initialize_avoidance();
+
   start_search_srv_ = this->create_service<drone_interface::srv::StartSearch>(
       "~/start_search",
       std::bind(&FSM::start_search_callback, this, std::placeholders::_1, std::placeholders::_2));
@@ -126,11 +128,15 @@ void FSM::publish_trajectory_setpoint(const Waypoint& target, float yaw) {
   trajectory_setpoint_pub_->publish(msg);
 }
 
-void FSM::publish_velocity_setpoint(const VelocityCmd& cmd) {
+void FSM::publish_velocity_setpoint(
+    const VelocityCmd& cmd, const navigator::NedVector& acceleration) {
   constexpr float kNan = std::numeric_limits<float>::quiet_NaN();
   px4_msgs::msg::TrajectorySetpoint msg{};
   msg.position = {kNan, kNan, kNan};
   msg.velocity = {cmd.vx, cmd.vy, cmd.vz};
+  msg.acceleration = {
+      static_cast<float>(acceleration.x), static_cast<float>(acceleration.y),
+      static_cast<float>(acceleration.z)};
   msg.yaw = cmd.yaw;
   msg.timestamp = this->get_clock()->now().nanoseconds() / 1000;
   trajectory_setpoint_pub_->publish(msg);

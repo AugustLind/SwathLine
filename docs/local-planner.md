@@ -1,6 +1,6 @@
 # Static obstacle planning with a braking clearance preference
 
-Issue #23 implements an offline-testable local planner in the ROS `navigator` library. The planner reads a vehicle position and velocity, a mission target, and a timestamped snapshot of static obstacle points. It returns a short, time-parameterized maneuver or a stop result. The FSM and ROS transport integration belong to #24.
+Issue #23 implements an offline-testable local planner in the ROS `navigator` library. The planner reads a vehicle position and velocity, a mission target, and a timestamped snapshot of static obstacle points. It returns a short, time-parameterized maneuver or a stop result. Issue #24 connects it to the FSM for simulated search and return flight.
 
 ## Why this algorithm
 
@@ -28,6 +28,91 @@ The planner has up to 96 candidates in the first pass or 192 after refinement, w
 - The target provides horizontal intent. The maneuver does not command a climb or descent. An initial vertical velocity is accounted for while steering or braking; the resulting vertical drift is included in the clearance check.
 
 Clearance applies to the modeled trajectory and supplied points. Camera occlusions, missing returns, sampling density, latency, tracking error, and whether the vehicle can realize the assumed acceleration all limit the conclusion. Empty or unseen space is not independently verified as free. The search can miss narrow passages between sampled headings, and it may stop in traps whose solution requires retreat or a change in altitude. No mission completion or hardware safety guarantee follows from this local check.
+
+## Flight integration
+
+With simulated depth configured, the FSM matches each voxelized cloud to nearby
+PX4 odometry in Gazebo time, converts camera points to local NED using the
+stock x500 OakD-Lite mount and measured attitude, and plans toward the active
+waypoint. Odometry is dated using the latest Gazebo clock at receipt minus the
+PX4 estimator lag. The nearest sample must be within 50 ms of acquisition.
+Clouds expire after 250 ms of simulation time. A stopped simulator clock also
+causes a hold.
+
+The FSM turns toward the waypoint before advancing. Each tick uses a velocity
+and acceleration setpoint sampled from the advancing maneuver or verified
+braking phase. It requests zero velocity when data is stale or braking
+clearance is uncertain. Altitude trim is checked against observed points in
+the vertical column after horizontal motion has slowed at the target. Camera
+field of view and tracking error limit the observed clearance in both cases.
+
+## Gazebo obstacle course
+
+The course is `config/sim/worlds/obstacle_course.sdf`. It includes the sensor
+systems and geodetic settings needed by PX4. Start Gazebo inside the sim
+container before PX4, using Gazebo's seeded server mode and the stock models.
+
+```bash
+source /workspace/scripts/container/source.sh
+set -a
+source /workspace/config/sim/sim.env
+set +a
+px4_dir=/opt/PX4-Autopilot
+export GZ_SIM_RESOURCE_PATH="$GZ_SIM_RESOURCE_PATH:$px4_dir/Tools/simulation/gz/models"
+export PX4_GZ_WORLD=obstacle_course PX4_SYS_AUTOSTART=4002 HEADLESS=1
+gz sim --seed 24 -r -s --headless-rendering /workspace/config/sim/worlds/obstacle_course.sdf &
+MicroXRCEAgent udp4 -p 8888 &
+cd "$px4_dir/build/px4_sitl_default/rootfs"
+../bin/px4 -d
+```
+
+Connect a local ground station so PX4 receives a heartbeat. In a second shell,
+launch with a copy of `config/ros/drone_params.yaml` using
+`return_altitude: 1.5`. The stock course block spans east 7–9 m and is 2 m high.
+The mission below uses NED coordinates and crosses the block's east–west span
+during both search and return. For a depth-only evaluation, bind the configured
+RGB topics to unused names to avoid transferring the separate RGB stream.
+
+```bash
+ros2 launch bringup drone.launch.py params_file:=/tmp/issue24-params.yaml log_level:=fsm_node:=debug
+```
+
+```bash
+ros2 service call /fsm_node/start_search drone_interface/srv/StartSearch \
+  '{corners: [{x: -0.52, y: 1.0}, {x: -0.84, y: 12.0}, {x: 0.55, y: 12.0}, {x: 0.87, y: 1.0}], swath_width: 0.97, altitude: 1.5}'
+ros2 topic info /fmu/in/trajectory_setpoint
+gz topic -e -t /world/obstacle_course/dynamic_pose/info --json-output
+```
+
+For the noisy run, copy the stock `OakD-Lite` model into a separate models
+directory and prepend it to `GZ_SIM_RESOURCE_PATH`. In the `StereoOV7251`
+depth sensor's `camera` block add
+`<noise type="gaussian"><mean>0.0</mean><stddev>0.02</stddev></noise>`.
+Restart Gazebo and PX4 with the same seed and mission. The seed controls
+Gazebo's configured random source. Rendering and flight trajectories can
+still vary between runs.
+
+### Issue 24 verification
+
+Both seeded flights on Gazebo Harmonic 8.11.0 passed the first block during
+search and return, then landed and disarmed. Clearance is the minimum sampled
+distance from the Gazebo vehicle model origin to the first block's collision
+box. Planning time measures the local planner call.
+
+| Depth input | Mission outcome | Minimum block clearance | Median / p95 planning |
+| --- | --- | ---: | ---: |
+| Clean | Landed and disarmed | 0.68 m | 1.93 / 4.61 ms |
+| Gaussian, 0.02 m standard deviation | Landed and disarmed | 0.58 m | 16.08 / 35.62 ms |
+
+The noisy flight had intermittent stale-depth holds and resumed as fresh
+observations arrived. A stationary measurement of the noisy camera produced a
+median temporal standard deviation of 0.019 m over 20 frames.
+
+A separate clear route west of takeoff completed after the depth stream was
+restored. While depth was absent the FSM published zero velocity and
+acceleration. A waypoint placed inside the first block produced sustained
+planner holds instead of completing the waypoint. The ROS graph reported
+one publisher on `/fmu/in/trajectory_setpoint`.
 
 ## Evaluation for a paper
 

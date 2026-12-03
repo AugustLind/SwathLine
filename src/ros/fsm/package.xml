@@ -13,6 +13,9 @@
   <depend>px4_msgs</depend>
   <depend>navigator</depend>
   <depend>drone_interface</depend>
+  <depend>rosgraph_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>tf2</depend>
 
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>

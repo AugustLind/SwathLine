@@ -1,18 +1,20 @@
-import yaml
-from bringup.camera_source import select_camera_source, select_depth_topics
+from bringup.camera_source import (
+    load_camera_config,
+    select_camera_source,
+    select_depth_topics,
+)
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, OpaqueFunction
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 
 DEFAULT_PARAMS = "/workspace/config/ros/drone_params.yaml"
 
 
 def launch_camera(context):
     params_file = LaunchConfiguration("params_file").perform(context)
-    with open(params_file, encoding="utf-8") as stream:
-        config = yaml.safe_load(stream) or {}
-    camera = config.get("camera_bringup", {}).get("ros__parameters", {})
+    camera = load_camera_config(params_file)
     source, image_topic, info_topic = select_camera_source(camera)
     log_level = LaunchConfiguration("log_level").perform(context)
 
@@ -26,6 +28,7 @@ def launch_camera(context):
         if depth:
             depth_image, depth_info = depth
             depth_arguments = [
+                "/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock",
                 f"{depth_image}@sensor_msgs/msg/Image[gz.msgs.Image",
                 f"{depth_info}@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo",
             ]
@@ -39,7 +42,16 @@ def launch_camera(context):
                     executable="depth_obstacles",
                     name="depth_obstacles",
                     output="screen",
-                    parameters=[params_file],
+                    parameters=[
+                        params_file,
+                        {
+                            "reliable_camera_input": True,
+                            "voxel_size": ParameterValue(
+                                LaunchConfiguration("obstacle_voxel_size"),
+                                value_type=float,
+                            ),
+                        },
+                    ],
                     arguments=["--ros-args", "--log-level", log_level],
                 )
             ]
@@ -88,6 +100,7 @@ def generate_launch_description():
         [
             DeclareLaunchArgument("params_file", default_value=DEFAULT_PARAMS),
             DeclareLaunchArgument("log_level", default_value="info"),
+            DeclareLaunchArgument("obstacle_voxel_size", default_value="0.0"),
             OpaqueFunction(function=launch_camera),
         ]
     )
