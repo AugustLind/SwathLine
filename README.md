@@ -80,6 +80,9 @@ The vehicle model, Micro XRCE-DDS Agent port and PX4 parameters are set in [`con
 
 The default Gazebo world is PX4's `default` world. The repository also includes a course with static blocks, a pillar, and a wall. When launched with simulated forward depth, the FSM uses the local planner during search and return. See the [obstacle course setup and verification](docs/local-planner.md#gazebo-obstacle-course) for a mission at the height of the obstacles.
 
+Set `SIM_NOISE_SEED=24 ./stack sim` for repeatable sensor-noise trials. See the
+[noise settings and validation](docs/depth-camera.md#seeded-sitl-sensor-noise).
+
 ![Obstacle course views from above and from the side](docs/figures/obstacle-course-layout.png)
 
 ROS 2 uses Cyclone DDS (`RMW_IMPLEMENTATION=rmw_cyclonedds_cpp`, set in the `Dockerfile`). The Micro XRCE-DDS Agent uses Fast DDS internally and talks to the ROS 2 nodes over standard DDS.

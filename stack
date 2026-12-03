@@ -119,7 +119,13 @@ case "${1:-}" in
         "${compose[@]}" exec --user "$CONTAINER_USERNAME" sim bash -i
         ;;
     sim)
-        "${compose[@]}" exec --user "$CONTAINER_USERNAME" --env HEADLESS="${HEADLESS:-1}" sim /workspace/scripts/container/sim_launch.sh
+        sim_env=(--env HEADLESS="${HEADLESS:-1}")
+        for name in PX4_GZ_WORLD SIM_NOISE_SEED SIM_DEPTH_STDDEV SIM_GYRO_STDDEV SIM_ACCEL_STDDEV SIM_GPS_STDDEV; do
+            if [[ -v "$name" ]]; then
+                sim_env+=(--env "$name=${!name}")
+            fi
+        done
+        "${compose[@]}" exec --user "$CONTAINER_USERNAME" "${sim_env[@]}" sim /workspace/scripts/container/sim_launch.sh
         ;;
     build)
         shift

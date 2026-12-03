@@ -41,18 +41,47 @@ ros2 topic echo /camera/depth/camera_info --once
 ros2 topic hz /camera/depth/image_raw
 ```
 
-Noise support was checked against installed Gazebo Sensors 8.2.2 / Harmonic
-([DepthCameraSensor.cc](https://github.com/gazebosim/gz-sensors/blob/gz-sensors8_8.2.2/src/DepthCameraSensor.cc)).
-Its native depth rendering path accepts `<camera><noise type="gaussian">` with
-`<mean>` and `<stddev>`; bias parameters are ignored and other noise types are
-unsupported. Zero mean and standard deviation skip the noise render pass. The
-inherited PX4 OakD-Lite model has no noise block, so the default is noise-free.
-For #5, configure noise on the source depth sensor SDF and restart simulation;
-record the SDF, mean/stddev, Gazebo version, scene, and measured output statistics
-with each evaluation. This is a rendering noise model, not a model of stereo
-matching failures, dropouts, or distance-dependent uncertainty. This change adds
-no noise processor or repeatability guarantee for random samples; distribution
-and repeatability measurements remain part of #5.
+## Seeded SITL sensor noise
+
+Set `SIM_NOISE_SEED` to an unsigned 32-bit integer to start Gazebo with that
+seed. With the seed unset, `./stack sim` uses the existing stock launch.
+Set these values in `config/sim/sim.env` or pass them to `./stack sim`:
+
+| Setting | Default in a seeded run | Measurement |
+| --- | ---: | --- |
+| `SIM_DEPTH_STDDEV` | 0.02 | Forward depth in meters per pixel |
+| `SIM_GYRO_STDDEV` | 0 | Base IMU angular velocity in rad/s per axis |
+| `SIM_ACCEL_STDDEV` | 0 | Base IMU linear acceleration in m/s² per axis |
+| `SIM_GPS_STDDEV` | 0 | Gazebo NavSat horizontal and vertical position in meters |
+
+Positive values apply zero-mean Gaussian noise at the Gazebo sensor source.
+Zero preserves that sensor's stock setting, including stock IMU noise.
+Gazebo GPS velocity retains its stock settings. Temporary SDF overlays use the
+installed PX4 models and are removed when the launch exits. PX4 receives the
+native IMU and NavSat data, and the existing depth bridge and obstacle converter
+consume the noisy camera frames.
+
+```bash
+PX4_GZ_WORLD=obstacle_course SIM_NOISE_SEED=24 ./stack sim
+```
+
+For a paired depth control, use the same command with `SIM_DEPTH_STDDEV=0`.
+Keep the Gazebo version, model, scene, sensor settings, and seed fixed. Compare
+measurements at equivalent simulation times. Renderer and process scheduling
+can change which frames ROS receives and how a closed-loop flight evolves.
+The depth model applies additive rendering error with a constant standard
+deviation.
+
+### Verification
+
+On Gazebo Harmonic 8.11.0, three seed-24 obstacle-course starts used 0.002 rad/s
+gyro, 0.02 m/s² accelerometer, and 0.5 m GPS position settings. Each run
+delivered PX4 odometry, ROS depth images, and obstacle clouds. With the vehicle
+stationary, the median per-pixel temporal standard deviation over 24 center
+patches was approximately 0 m for the depth control and 0.01990 m and
+0.01968 m for the two 0.02 m depth runs. The first received finite 12×12 patch
+matched byte-for-byte across the two noisy runs. The frame batches were
+collected asynchronously through ROS.
 
 ## Static obstacle points
 
