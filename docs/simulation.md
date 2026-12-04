@@ -34,7 +34,7 @@ Build, start, and run the sim with `./swathline`, a Docker Compose wrapper. The 
 ./swathline build    # colcon build the workspace inside swathline_sim
 ./swathline launch   # launch SwathLine (swathline_bringup) inside swathline_sim
 ./swathline mission [WIDTH [HEIGHT [SWATH_WIDTH [ALTITUDE]]]]  # send a rectangular search mission
-./swathline obstacle-course [--timeout SECONDS]  # run the scripted survey and wait for landing
+./swathline obstacle-course [--timeout SECONDS] [--report PATH]  # run the scripted survey and wait for landing
 ./swathline qgc      # optionally open QGroundControl on the host
 ./swathline lint     # run clang-tidy inside swathline_sim
 ./swathline format   # run the clang-format hook on all files

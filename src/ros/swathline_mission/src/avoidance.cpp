@@ -171,7 +171,9 @@ bool FSM::follow_avoidance_target(const Waypoint& target, double tolerance) {
       (sim_time_ns_ - odometry_.back().stamp_ns) * 1e-9 < local_position_timeout_ &&
       std::chrono::duration<double>(std::chrono::steady_clock::now() - clock_received_).count() <
           local_position_timeout_;
+  // The obstacle-course report consumes the per-update avoidance debug messages.
   if (!fresh_odometry) {
+    RCLCPP_DEBUG(get_logger(), "Avoidance hold sample: stale_odometry");
     RCLCPP_WARN_THROTTLE(
         get_logger(), *get_clock(), 2000, "Avoidance holding: simulator clock or odometry stale.");
     publish_velocity_setpoint(cmd);
@@ -182,6 +184,7 @@ bool FSM::follow_avoidance_target(const Waypoint& target, double tolerance) {
   const double age = cloud_stamp_ns_ > 0 ? (sim_time_ns_ - cloud_stamp_ns_) * 1e-9
                                          : std::numeric_limits<double>::infinity();
   if (age < 0.0 || age > avoidance_limits_.max_cloud_age) {
+    RCLCPP_DEBUG(get_logger(), "Avoidance hold sample: stale_depth");
     RCLCPP_WARN_THROTTLE(
         get_logger(), *get_clock(), 2000, "Avoidance holding: no fresh depth matched to odometry.");
     publish_velocity_setpoint(cmd);

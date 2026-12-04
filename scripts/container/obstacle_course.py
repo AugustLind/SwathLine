@@ -21,6 +21,8 @@ from swathline_interfaces.srv import StartSearch
 
 ROOT = Path("/workspace")
 MISSION = "/swathline_mission_node"
+PARAMS_FILE = ROOT / "config/ros/obstacle-course.yaml"
+NAV_DLL_ACT = 0
 
 
 def stop_process(process):
@@ -84,7 +86,12 @@ def run_course(node, processes, scenario, timeout):
     # simulator-only run here so it can arm without a ground station.
     px4_root = Path(os.environ.get("PX4_AUTOPILOT_DIR", "/opt/PX4-Autopilot"))
     subprocess.run(
-        [px4_root / "build/px4_sitl_default/bin/px4-param", "set", "NAV_DLL_ACT", "0"],
+        [
+            px4_root / "build/px4_sitl_default/bin/px4-param",
+            "set",
+            "NAV_DLL_ACT",
+            str(NAV_DLL_ACT),
+        ],
         check=True,
         timeout=max(0, deadline - time.monotonic()),
     )
@@ -109,6 +116,12 @@ def run_course(node, processes, scenario, timeout):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--timeout", type=int, default=360, metavar="SECONDS")
+    parser.add_argument(
+        "--report",
+        type=Path,
+        metavar="PATH",
+        help="save a JSON report to a new file in the mounted workspace",
+    )
     args = parser.parse_args()
     if args.timeout <= 0:
         parser.error("--timeout must be positive")
@@ -121,28 +134,39 @@ def main():
     env.setdefault("SIM_DEPTH_STDDEV", "0")
     scripts = ROOT / "scripts/container"
 
+    outcome = "unsuccessful"
+    error_message = None
+    measurements = None
     try:
-        with ExitStack() as cleanup:
-            # Keep the independent SITL run and its PX4 parameters out of the
-            # workspace used by the interactive simulator.
-            env["PX4_SIM_WORK_DIR"] = cleanup.enter_context(TemporaryDirectory())
-            rclpy.init()
-            cleanup.callback(rclpy.try_shutdown)
-            node = rclpy.create_node("swathline_obstacle_course")
-            cleanup.callback(node.destroy_node)
-            processes = []
-            for command in [
-                [str(scripts / "sim_launch.sh")],
-                [
-                    str(scripts / "swathline_launch.sh"),
-                    "params_file:=/workspace/config/ros/obstacle-course.yaml",
-                ],
-            ]:
-                process = subprocess.Popen(command, env=env, start_new_session=True)
-                processes.append(process)
-                cleanup.callback(stop_process, process)
-            run_course(node, processes, scenario, args.timeout)
+        with ExitStack() as output:
+            if args.report:
+                from course_measurements import CourseMeasurements
+
+                measurements = CourseMeasurements(
+                    ROOT, scenario, env, args.timeout, PARAMS_FILE, NAV_DLL_ACT
+                )
+                report = output.enter_context(args.report.open("x"))
+            try:
+                run_session(scenario, env, scripts, args.timeout, measurements)
+                outcome = "completed"
+                if measurements and (
+                    not measurements.pose_samples or not measurements.latencies
+                ):
+                    raise RuntimeError("missing Gazebo poses or planner timing samples")
+            except (
+                RuntimeError,
+                OSError,
+                subprocess.SubprocessError,
+                KeyboardInterrupt,
+                ExternalShutdownException,
+            ) as error:
+                error_message = str(error) or "interrupted"
+                raise
+            finally:
+                if measurements:
+                    report.write(measurements.summary(outcome, error_message))
     except (
+        ValueError,
         RuntimeError,
         OSError,
         subprocess.SubprocessError,
@@ -157,6 +181,33 @@ def main():
 
     print("Obstacle course successful: coverage completed, landed and disarmed.")
     return 0
+
+
+def run_session(scenario, env, scripts, timeout, measurements):
+    with ExitStack() as cleanup:
+        # Keep the independent SITL run and its PX4 parameters out of the
+        # workspace used by the interactive simulator.
+        env["PX4_SIM_WORK_DIR"] = cleanup.enter_context(TemporaryDirectory())
+        rclpy.init()
+        cleanup.callback(rclpy.try_shutdown)
+        node = rclpy.create_node("swathline_obstacle_course")
+        cleanup.callback(node.destroy_node)
+        commands = [
+            [str(scripts / "sim_launch.sh")],
+            [
+                str(scripts / "swathline_launch.sh"),
+                f"params_file:={PARAMS_FILE}",
+            ],
+        ]
+        if measurements:
+            measurements.subscribe(node, MISSION.lstrip("/"), cleanup)
+            commands[1].append(f"log_level:={MISSION.lstrip('/')}:=debug")
+        processes = []
+        for command in commands:
+            process = subprocess.Popen(command, env=env, start_new_session=True)
+            processes.append(process)
+            cleanup.callback(stop_process, process)
+        run_course(node, processes, scenario, timeout)
 
 
 if __name__ == "__main__":
