@@ -28,8 +28,9 @@ Usage: $(basename "$0") <image|up|shell|sim|build|launch|mission|obstacle-course
           e.g. ./swathline launch params_file:=/workspace/my_params.yaml
   mission [WIDTH [HEIGHT [SWATH_WIDTH [ALTITUDE]]]]
           start a rectangular mission (defaults: 20 20 4 10)
-  obstacle-course [--timeout SECONDS]
+  obstacle-course [--timeout SECONDS] [--report PATH]
           run the recorded SITL survey and wait for its result (default: 360 s)
+          --report saves measurements to a new file in the mounted workspace
   qgc     launch the host QGroundControl application (requires QGroundControl installed)
   lint    run clang-tidy over src/ in swathline_sim (needs ./swathline build first)
   format  run the pre-commit clang-format hook on all files, on the host, so the

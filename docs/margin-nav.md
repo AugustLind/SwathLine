@@ -71,14 +71,59 @@ aborted mission, simulator failure, or timeout exits unsuccessfully. The
 default timeout is 360 seconds, including startup. Use
 `./swathline obstacle-course --timeout 480` to allow more time.
 
-To run the same course with Gaussian depth noise, use
-`SIM_DEPTH_STDDEV=0.02 ./swathline obstacle-course`. See
-[seeded sensor noise](depth-camera.md#seeded-sitl-sensor-noise) for the noise
-settings.
+### Reproduce the clean and seeded-noise comparison
+
+Run the two measured conditions sequentially using the same course and seed.
+The report paths are relative to the mounted repository. Choose new paths for
+each repeat. See [seeded sensor noise](depth-camera.md#seeded-sitl-sensor-noise)
+for the noise settings.
+
+```bash
+mkdir -p log/course
+SIM_DEPTH_STDDEV=0 ./swathline obstacle-course --report log/course/clean.json
+SIM_DEPTH_STDDEV=0.02 ./swathline obstacle-course --report log/course/noisy.json
+```
+
+The reports record the route, seed, simulator settings, ROS parameters, mission
+outcome and sample counts. Settings describe the requested configuration.
+A failed flight saves the error and any measurements
+collected before it stopped. A completed flight with missing pose or timing
+samples exits unsuccessfully and records the measurement error.
+
+- **Clearance** is the minimum sampled 3D point-to-box distance from the
+  Gazebo `x500_depth_range_0` model origin to the first block's collision box.
+  The world SDF places this axis-aligned 2 × 2 × 2 m box at (8, 0, 1) m in
+  east–north–up coordinates. The sampler reads Gazebo's dynamic world poses
+  during the session. A model origin inside the box has zero clearance.
+  Vehicle extent and motion between samples are outside this metric.
+- **Hold events** count transitions into a planner hold, a stale-depth fallback,
+  or a stale-clock/odometry fallback across observed avoidance updates.
+  Consecutive updates with the same reason count once. Planner holds include
+  intentional braking while turning or reaching a target.
+- **Planning latency** is elapsed steady-clock time around
+  `margin_nav::plan_local_route`, including calls that return hold. It excludes
+  depth processing and updates that skip planning. The report uses the
+  nearest-rank p95 of the logged call durations in milliseconds.
+
+#### Recorded comparison
+
+One headless flight per condition used Gazebo Harmonic in the same Docker
+container with DRI rendering, PX4 revision `d6f12ad`, and seed 24. Only the
+configured depth-noise standard deviation varied.
+
+| Depth condition | Mission outcome | Minimum clearance | Planner / stale depth / stale clock or odometry holds | p95 planning |
+| --- | --- | ---: | ---: | ---: |
+| [Clean](measurements/obstacle-course/clean.json) | Coverage complete, landed and disarmed | 0.723 m | 12 / 30 / 1 | 26.175 ms |
+| [Seeded Gaussian, 0.02 m standard deviation](measurements/obstacle-course/seeded-noise.json) | Coverage complete, timed out during return | 0.542 m | 265 / 396 / 7 | 23.179 ms |
+
+The noisy run recorded more hold events and lower sampled clearance. It stayed
+active until the 360-second deadline, so the hold counts cover different
+durations. The p95 values describe planner calls that ran during each flight.
+Stale-depth updates that skipped planning contribute only to the hold counts.
 
 ### Issue 24 verification
 
-Both seeded flights on Gazebo Harmonic 8.11.0 used the stock x500 depth model
+Both historical flights on Gazebo Harmonic 8.11.0 used the stock x500 depth model
 before the seeded launcher was added. They passed the first block during
 search and return, then landed and disarmed. Clearance is the minimum sampled
 distance from the Gazebo vehicle model origin to the first block's collision
