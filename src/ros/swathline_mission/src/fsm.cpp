@@ -22,6 +22,11 @@ FSM::FSM() : Node("swathline_mission_node") {
       "/fmu/out/vehicle_local_position_v1", qos,
       std::bind(&FSM::vehicle_local_position_callback, this, std::placeholders::_1));
 
+  land_detected_sub_ = this->create_subscription<px4_msgs::msg::VehicleLandDetected>(
+      "/fmu/out/vehicle_land_detected", qos,
+      [this](const px4_msgs::msg::VehicleLandDetected& msg) { landed_ = msg.landed; });
+  search_result_pub_ = this->create_publisher<std_msgs::msg::Bool>("~/search_result", 10);
+
   initialize_avoidance();
 
   start_search_srv_ = this->create_service<swathline_interfaces::srv::StartSearch>(
@@ -74,6 +79,11 @@ void FSM::fsm_loop() {
     case State::LANDING:
       handle_state_land();
       break;
+    case State::ABORTING:
+      if (arming_state_ == px4_msgs::msg::VehicleStatus::ARMING_STATE_DISARMED) {
+        current_state_ = State::DISARMED;
+      }
+      break;
   }
 }
 
@@ -100,6 +110,28 @@ void FSM::publish_vehicle_command(
 void FSM::vehicle_status_callback(const px4_msgs::msg::VehicleStatus::ConstSharedPtr& msg) {
   arming_state_ = msg->arming_state;
   nav_state_ = msg->nav_state;
+
+  using Status = px4_msgs::msg::VehicleStatus;
+  const bool before_landing = current_state_ == State::TAKEOFF || current_state_ == State::SEARCH ||
+                              current_state_ == State::RETURN;
+  const bool unexpected_landing =
+      before_landing && (nav_state_ == Status::NAVIGATION_STATE_AUTO_LAND ||
+                         arming_state_ == Status::ARMING_STATE_DISARMED);
+  const bool active =
+      before_landing || current_state_ == State::ARMING || current_state_ == State::LANDING;
+  if (unexpected_landing || (msg->failsafe && active)) {
+    RCLCPP_WARN(this->get_logger(), "Search mission aborted by PX4.");
+    mission_pending_ = false;
+    search_path_.clear();
+    current_state_ = State::ABORTING;
+    publish_search_result(false);
+  }
+}
+
+void FSM::publish_search_result(bool succeeded) {
+  std_msgs::msg::Bool result;
+  result.data = succeeded;
+  search_result_pub_->publish(result);
 }
 
 void FSM::vehicle_local_position_callback(

@@ -65,7 +65,7 @@ if [[ -n "${SIM_NOISE_SEED:-}" ]]; then
     if [[ -f "/workspace/config/sim/models/${PX4_SIM_MODEL}/model.sdf" ]]; then
         export PX4_GZ_MODELS=/workspace/config/sim/models
     fi
-    airframes=("${sitl_build}/rootfs/etc/init.d-posix/airframes/"*"_${PX4_MODEL}")
+    airframes=("${sitl_build}/etc/init.d-posix/airframes/"*"_${PX4_MODEL}")
     if ((${#airframes[@]} != 1)) || [[ ! -f "${airframes[0]}" ]]; then
         echo "Expected one PX4 airframe for ${PX4_MODEL}" >&2
         exit 1
@@ -88,7 +88,7 @@ MicroXRCEAgent udp4 -p "${MICRO_XRCE_AGENT_PORT}" &
 pids+=("$!")
 
 if [[ -n "${SIM_NOISE_SEED:-}" ]]; then
-    (cd "${sitl_build}/rootfs" && exec ../bin/px4 -d) &
+    "${sitl_build}/bin/px4" -d -w "${PX4_SIM_WORK_DIR:-${sitl_build}/rootfs}" "${sitl_build}/etc" &
 elif [[ "${HEADLESS}" == "0" ]]; then
     (unset HEADLESS; make -C "${PX4_AUTOPILOT_DIR}" px4_sitl "${PX4_MODEL}") &
 else

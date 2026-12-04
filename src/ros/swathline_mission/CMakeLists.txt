@@ -12,6 +12,7 @@ find_package(margin_nav REQUIRED)
 find_package(swathline_interfaces REQUIRED)
 find_package(rosgraph_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED)
+find_package(std_msgs REQUIRED)
 find_package(tf2 REQUIRED)
 
 add_executable(
@@ -39,6 +40,7 @@ ament_target_dependencies(
   swathline_interfaces
   rosgraph_msgs
   sensor_msgs
+  std_msgs
   tf2)
 
 install(TARGETS swathline_mission_node DESTINATION lib/${PROJECT_NAME})

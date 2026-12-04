@@ -80,7 +80,7 @@ HEADLESS=0 ./swathline sim
 
 The vehicle model, Micro XRCE-DDS Agent port and PX4 parameters are set in [`config/sim/sim.env`](config/sim/sim.env). Add a PX4 parameter as `PX4_PARAM_<NAME>=<value>`. Changes apply on the next `./swathline sim`, no rebuild or restart needed.
 
-The default Gazebo world is PX4's `default` world. The repository also includes a course with static blocks, a pillar, and a wall. When launched with simulated forward depth, the FSM uses MarginNav during search and return. See the [obstacle course setup and verification](docs/margin-nav.md#gazebo-obstacle-course) for a mission at the height of the obstacles.
+The default Gazebo world is PX4's `default` world. The repository also includes a course with static blocks, a pillar, and a wall. When launched with simulated forward depth, the FSM uses MarginNav during search and return. Run `./swathline obstacle-course` with the container and workspace ready and any manually started simulator and mission node stopped. See the [obstacle course setup and verification](docs/margin-nav.md#gazebo-obstacle-course).
 
 Set `SIM_NOISE_SEED=24 ./swathline sim` for repeatable sensor-noise trials. See the
 [noise settings and validation](docs/depth-camera.md#seeded-sitl-sensor-noise).

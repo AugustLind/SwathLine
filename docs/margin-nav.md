@@ -48,40 +48,33 @@ field of view and tracking error limit the observed clearance in both cases.
 
 ## Gazebo obstacle course
 
-The course is `config/sim/worlds/obstacle_course.sdf`. Launch the depth
-control from the repository root with the same seed used for the noisy trial.
+From a clean checkout, build the simulator image and ROS workspace, then run
+the recorded survey:
 
 ```bash
-PX4_GZ_WORLD=obstacle_course SIM_NOISE_SEED=24 SIM_DEPTH_STDDEV=0 ./swathline sim
+./swathline image
+./swathline up
+./swathline build
+./swathline obstacle-course
 ```
 
-Connect a local ground station so PX4 receives a heartbeat. In `./swathline shell`,
-make a course-specific copy of the ROS parameters. The seeded launch uses the
-configured `x500_depth_range` vehicle. Point RGB and range at that model in
-the course world. The explicit depth topic names are the same in both worlds.
+The command starts its own PX4 SITL and ROS launch processes. Stop any
+separately launched simulator or mission node before running it. Set
+`HEADLESS=0` to open the Gazebo GUI.
 
-```bash
-sed -e 's@/world/default/model/x500_depth_0/@/world/obstacle_course/model/x500_depth_range_0/@g' \
-    -e 's@/world/default/model/x500_depth_range_0/@/world/obstacle_course/model/x500_depth_range_0/@g' \
-    -e 's/return_altitude: 10.0/return_altitude: 1.5/' \
-    /workspace/config/ros/swathline.yaml > /tmp/obstacle-course-params.yaml
-ros2 launch swathline_bringup swathline.launch.py params_file:=/tmp/obstacle-course-params.yaml log_level:=swathline_mission_node:=debug
-```
+The run uses the [course world](../config/sim/worlds/obstacle_course.sdf),
+[mission polygon and seed](../config/scenarios/obstacle-course.yaml), and
+[ROS parameters](../config/ros/obstacle-course.yaml) from the repository.
+It prints simulator and ROS logs as it runs. Exit status zero requires the
+coverage path to finish and PX4 to report landed and disarmed. A rejected or
+aborted mission, simulator failure, or timeout exits unsuccessfully. The
+default timeout is 360 seconds, including startup. Use
+`./swathline obstacle-course --timeout 480` to allow more time.
 
-In a separate shell, send the same mission for each run. The block spans east
-7–9 m and is 2 m high. The mission crosses its east–west span during search
-and return.
-
-```bash
-ros2 service call /swathline_mission_node/start_search swathline_interfaces/srv/StartSearch \
-  '{corners: [{x: -0.52, y: 1.0}, {x: -0.84, y: 12.0}, {x: 0.55, y: 12.0}, {x: 0.87, y: 1.0}], swath_width: 0.97, altitude: 1.5}'
-ros2 topic info /fmu/in/trajectory_setpoint
-gz topic -e -t /world/obstacle_course/dynamic_pose/info --json-output
-```
-
-For the noisy run, restart the simulator with the same world and seed and set
-`SIM_DEPTH_STDDEV=0.02`. See [seeded sensor noise](depth-camera.md#seeded-sitl-sensor-noise)
-for the other settings and measurement repeatability.
+To run the same course with Gaussian depth noise, use
+`SIM_DEPTH_STDDEV=0.02 ./swathline obstacle-course`. See
+[seeded sensor noise](depth-camera.md#seeded-sitl-sensor-noise) for the noise
+settings.
 
 ### Issue 24 verification
 
