@@ -25,6 +25,8 @@ The default setup runs headless. Start the simulator, build, launch the stack, a
 
 See [Running the sim](#running-the-sim) for prerequisites, optional graphics setup, and the full command reference.
 
+Read the [MarginNav preprint](docs/paper/marginnav.pdf) for the local planner design, offline selector comparison, and preliminary Gazebo results. The [paper source and data](docs/paper/) include instructions to rebuild the PDF and regenerate its figures and offline measurements.
+
 ## Packages
 
 * [`src/ros/swathline_mission`](src/ros/swathline_mission/README.md): the flight state machine node that talks to PX4.
