@@ -18,7 +18,7 @@
 \maketitle
 
 \begin{abstract}
-A local quadrotor maneuver can satisfy a nominal obstacle clearance while leaving little extra space during braking. MarginNav samples steer--coast--brake maneuvers and favors braking clearance among feasible candidates that retain at least 90\% of the best available horizontal progress. It uses conservative continuous checks against observed depth points and supplies commands to the SwathLine survey controller. In a deterministic single-point fixture, the preference increases modeled braking clearance from 0.90 to 2.42\,m while reducing progress from 7.50 to 7.10\,m. Across 1,891 deterministic point placements, the preference increased modeled braking clearance in 267 cases, with a maximum progress loss of 5.37\%. Two historical Gazebo flights exercised search and return around a block with clean and noisy depth. These preliminary results characterize local selection and demonstrate simulation integration. A paired selector study is planned to measure flight-level effects.
+A local quadrotor maneuver can satisfy a nominal obstacle clearance while leaving little extra space during braking. MarginNav samples steer--coast--brake maneuvers and favors braking clearance among feasible candidates that retain at least 90\% of the best available horizontal progress. It uses conservative continuous checks against observed depth points and supplies commands to the SwathLine survey controller. In a deterministic single-point fixture, the preference increases modeled braking clearance from 0.90 to 2.42\,m while reducing progress from 7.50 to 7.10\,m. Across 1,891 deterministic point placements, the preference increased modeled braking clearance in 267 cases, with a maximum progress loss of 5.37\%. Two historical Gazebo flights exercised search and return around a block with clean and noisy depth. In two recorded headless runs, the clean survey completed and the seeded-noise survey timed out. These preliminary results characterize local selection and document simulation outcomes. A paired selector study is planned to measure flight-level effects.
 \end{abstract}
 \begin{IEEEkeywords}
 Quadrotors, motion planning, obstacle avoidance, depth sensing.
@@ -204,6 +204,32 @@ Noise B & 0.020 & 0.01968\\
 \end{tabular}
 \end{table}
 
+\subsection{Recorded headless obstacle course}
+The public CLI runs the same checked-in survey with clean depth and Gaussian depth noise at seed 24. Both conditions use MarginNav with a 360\,s timeout including startup. The run records include configuration, outcome, and measurements \cite{recordedcourse}. Success requires survey completion, landing, and disarm. The clean run met all three conditions. The seeded-noise run completed coverage and timed out during return \cite{recordedcourse}.
+
+\begin{table}[htbp]
+\centering
+\caption{Recorded obstacle-course runs. Clearance is sampled from the model origin to the first block. Hold counts are logged events.}
+\label{tab:recordedcourse}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Metric & Clean & Seeded noise \\
+\midrule
+Depth noise $\sigma$ (m) & 0 & 0.02 \\
+Outcome & Completed & Timed out \\
+Minimum clearance (m) & 0.723 & 0.542 \\
+Pose samples & 2,992 & 18,810 \\
+Stale clock/odometry holds & 1 & 7 \\
+Stale depth holds & 30 & 396 \\
+Planner holds & 12 & 265 \\
+Planner samples & 231 & 799 \\
+Planner p95 (ms) & 26.175 & 23.179 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:recordedcourse} gives the observed run totals. The timeout and completion produce different observation windows for clearance, hold counts, and latency. Estimating a noise effect requires repeated runs, and estimating the selector effect requires the paired baseline described below.
+
 \section{Planned evaluation protocol}
 The hypothesis is that braking-clearance preference reduces near contacts under depth and tracking error, with a possible mission-time or progress cost. Compare two selectors on the same planner. The baseline chooses maximum progress and retains enumeration order on exact ties. The preference uses the ranking above. Keep candidate generation, refinement, clearance scoring and feasibility checks, fallback, sensing, and control fixed. Recompute the common candidate set from each run's current observations, since closed-loop trajectories can produce different viewpoints. Replay identical state and cloud inputs to compare the two choices on identical feasible sets.
 
@@ -221,7 +247,7 @@ The finite heading set can miss narrow passages. The positive-progress rule and 
 \section{Conclusion}
 MarginNav exposes braking clearance as a local selection objective with a bounded loss in modeled progress. The offline sweep quantifies the modeled trade-off, and the Gazebo pilots exercise survey integration. The planned paired study will test whether the selector improves realized clearance and measure its cost in closed-loop operation.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
 \raggedright
 \bibitem{dwa}
 D. Fox, W. Burgard, and S. Thrun.
@@ -249,5 +275,10 @@ Repository revision \texttt{052dd02}.
 SwathLine project.
 \href{https://github.com/AugustLind/drone_autonomy_stack/blob/052dd02/docs/depth-camera.md}{Depth camera and seeded SITL sensor-noise verification}.
 Repository revision \texttt{052dd02}.
+\bibitem{recordedcourse}
+SwathLine, Recorded obstacle-course measurements.
+\href{https://github.com/AugustLind/SwathLine/tree/da66f54/docs/measurements/obstacle-course}{Run records} and
+\href{https://github.com/AugustLind/SwathLine/blob/da66f54/docs/margin-nav.md#recorded-comparison}{flight summary} at revision \texttt{da66f54}.
+
 \end{thebibliography}
 \end{document}
