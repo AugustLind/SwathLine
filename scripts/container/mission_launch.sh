@@ -5,7 +5,7 @@ source /workspace/scripts/container/source.sh
 set -euo pipefail
 
 usage() {
-    echo "Usage: ./stack mission [WIDTH [HEIGHT [SWATH_WIDTH [ALTITUDE]]]]" >&2
+    echo "Usage: ./swathline mission [WIDTH [HEIGHT [SWATH_WIDTH [ALTITUDE]]]]" >&2
 }
 
 values=(20 20 4 10)
@@ -32,5 +32,5 @@ done
 
 width="${values[0]}"
 height="${values[1]}"
-ros2 service call /fsm_node/start_search drone_interface/srv/StartSearch \
+ros2 service call /swathline_mission_node/start_search swathline_interfaces/srv/StartSearch \
     "{corners: [{x: 0.0, y: 0.0}, {x: ${width}, y: 0.0}, {x: ${width}, y: ${height}}, {x: 0.0, y: ${height}}], swath_width: ${values[2]}, altitude: ${values[3]}}"
