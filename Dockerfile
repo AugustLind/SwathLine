@@ -99,9 +99,13 @@ RUN apt-get update && apt-get install --yes \
 # geographiclib datasets required by mavros/mavros-extras
 RUN /opt/ros/jazzy/lib/mavros/install_geographiclib_datasets.sh
 
-# Python dev/lint tools
+# Keep dev tools and their dependencies separate from the ROS and PX4 Python environment.
 COPY requirements.txt /tmp/requirements.txt
-RUN pip3 install --no-cache-dir -r /tmp/requirements.txt
+RUN python3 -m venv /opt/python-dev-tools \
+    && /opt/python-dev-tools/bin/pip install --no-cache-dir -r /tmp/requirements.txt \
+    && for tool in black flake8 isort mypy pre-commit; do \
+        ln -s "/opt/python-dev-tools/bin/${tool}" "/usr/local/bin/${tool}"; \
+    done
 
 # Non-root dev user, UID/GID matched to the host so bind-mounted files stay writable.
 # Drop the base image's ubuntu user (UID 1000) so the UID resolves to developer and
