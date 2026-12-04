@@ -30,8 +30,8 @@ these are simulation times, not wall-clock acquisition times. The stock model us
 optical `(X, Y, Z)` to link `(Z, -X, -Y)` before applying its physical pose.
 Bringup does not publish a camera TF tree or rename this frame to imply one exists.
 
-Run `./stack sim` and `./stack launch` from the repository root in separate terminals.
-With SITL and bringup running, verify from `./stack shell`:
+Run `./swathline sim` and `./swathline launch` from the repository root in separate terminals.
+With SITL and swathline_bringup running, verify from `./swathline shell`:
 
 ```bash
 gz topic -i -t /depth_camera
@@ -44,8 +44,8 @@ ros2 topic hz /camera/depth/image_raw
 ## Seeded SITL sensor noise
 
 Set `SIM_NOISE_SEED` to an unsigned 32-bit integer to start Gazebo with that
-seed. With the seed unset, `./stack sim` uses the existing stock launch.
-Set these values in `config/sim/sim.env` or pass them to `./stack sim`:
+seed. With the seed unset, `./swathline sim` uses the existing stock launch.
+Set these values in `config/sim/sim.env` or pass them to `./swathline sim`:
 
 | Setting | Default in a seeded run | Measurement |
 | --- | ---: | --- |
@@ -62,7 +62,7 @@ native IMU and NavSat data, and the existing depth bridge and obstacle converter
 consume the noisy camera frames.
 
 ```bash
-PX4_GZ_WORLD=obstacle_course SIM_NOISE_SEED=24 ./stack sim
+PX4_GZ_WORLD=obstacle_course SIM_NOISE_SEED=24 ./swathline sim
 ```
 
 For a paired depth control, use the same command with `SIM_DEPTH_STDDEV=0`.
@@ -108,14 +108,14 @@ included; consumers must apply their own clearance and planning policy.
 ```bash
 ros2 topic echo /camera/depth/obstacles --once --no-arr --qos-reliability best_effort
 # Standalone converter, with the depth bridge already running:
-ros2 run bringup depth_obstacles
+ros2 run swathline_bringup depth_obstacles
 ```
 
 ### Verification evidence (#22)
 
 Checked in the Jazzy sim container on 2026-12-02 with Gazebo Sim 8.11.0:
 
-- Built bringup and passed all 32 bringup tests with real ROS messages. The full
+- Built swathline_bringup and passed all 32 swathline_bringup tests with real ROS messages. The full
   workspace test run passed with CI's `lint_cmake` / `uncrustify` exclusions.
   Running those excluded checks separately exposes existing C++/CMake formatting
   failures outside this change.

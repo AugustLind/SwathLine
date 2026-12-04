@@ -6,8 +6,8 @@ services:
       args:
         LOCAL_UID: ${LOCAL_UID:-1000}
         LOCAL_GID: ${LOCAL_GID:-1000}
-    image: sim_image:dev
-    container_name: sim_container
+    image: swathline_sim:dev
+    container_name: swathline_sim
     network_mode: host
     environment:
       DISPLAY: ${DISPLAY:-:0}

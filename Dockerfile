@@ -127,7 +127,7 @@ RUN git clone --branch "${PX4_VERSION}" --depth 1 --recurse-submodules \
 RUN pip3 install --no-cache-dir \
     -r "${PX4_AUTOPILOT_DIR}/Tools/setup/requirements.txt"
 
-# Prebuild SITL so `./stack sim` only launches it.
+# Prebuild SITL so `./swathline sim` only launches it.
 RUN cd "${PX4_AUTOPILOT_DIR}" \
     && make px4_sitl_default
 
