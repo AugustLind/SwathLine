@@ -1,0 +1,9 @@
+world: obstacle_course
+seed: 24
+corners:
+  - {x: -0.52, y: 1.0}
+  - {x: -0.84, y: 12.0}
+  - {x: 0.55, y: 12.0}
+  - {x: 0.87, y: 1.0}
+swath_width: 0.97
+altitude: 1.5

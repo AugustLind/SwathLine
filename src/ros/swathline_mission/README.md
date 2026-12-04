@@ -9,7 +9,8 @@ The flight state machine node. Waits for a search mission on its `start_search` 
 * `TAKEOFF`: sends `VEHICLE_CMD_NAV_TAKEOFF` in place, up to the mission altitude above home, until the altitude is reached.
 * `SEARCH`: generates a lawnmower coverage path (via the `margin_nav` package) over the requested area, with an extra first leg from the current position to the first corner. It switches to OFFBOARD mode in velocity control and sends each waypoint to the local planner when simulated depth is enabled. Other camera configurations use the [segment follower](../margin_nav/README.md#path-follower-math). Stale flight or depth inputs cause a hold.
 * `RETURN`: flies horizontally to home with the planner when simulated depth is enabled, then finishes any altitude adjustment at home before landing. Other camera configurations use a position setpoint at `return_altitude`.
-* `LANDING`: sends `VEHICLE_CMD_NAV_LAND` until PX4 reports disarmed, then goes back to `DISARMED` to wait for the next mission.
+* `LANDING`: sends `VEHICLE_CMD_NAV_LAND` until PX4 reports landed and disarmed, then publishes a successful result on `~/search_result` and returns to `DISARMED`.
+* `ABORTING`: publishes a failed result on entry after a PX4 failsafe or unexpected landing/disarm. Stops sending commands and waits for disarm before accepting another mission.
 
 The loop runs every `loop_period_ms` (`fsm_loop`, a wall timer).
 

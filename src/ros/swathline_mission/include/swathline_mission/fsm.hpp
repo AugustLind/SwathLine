@@ -8,11 +8,13 @@
 #include <px4_msgs/msg/offboard_control_mode.hpp>
 #include <px4_msgs/msg/trajectory_setpoint.hpp>
 #include <px4_msgs/msg/vehicle_command.hpp>
+#include <px4_msgs/msg/vehicle_land_detected.hpp>
 #include <px4_msgs/msg/vehicle_local_position.hpp>
 #include <px4_msgs/msg/vehicle_odometry.hpp>
 #include <px4_msgs/msg/vehicle_status.hpp>
 #include <rosgraph_msgs/msg/clock.hpp>
 #include <sensor_msgs/msg/point_cloud2.hpp>
+#include <std_msgs/msg/bool.hpp>
 #include <vector>
 
 #include "margin_nav/lawnmower.hpp"
@@ -21,7 +23,7 @@
 #include "rclcpp/rclcpp.hpp"
 #include "swathline_interfaces/srv/start_search.hpp"
 
-enum class State : std::uint8_t { DISARMED, ARMING, TAKEOFF, SEARCH, RETURN, LANDING };
+enum class State : std::uint8_t { DISARMED, ARMING, TAKEOFF, SEARCH, RETURN, LANDING, ABORTING };
 enum class ControlMode : std::uint8_t { POSITION, VELOCITY };
 
 class FSM : public rclcpp::Node {
@@ -52,6 +54,7 @@ private:
   void handle_state_search();
   void handle_state_return();
   void handle_state_land();
+  void publish_search_result(bool succeeded);
 
   void vehicle_status_callback(const px4_msgs::msg::VehicleStatus::ConstSharedPtr& msg);
   void vehicle_local_position_callback(
@@ -72,6 +75,7 @@ private:
   State current_state_{State::DISARMED};
   uint8_t arming_state_{px4_msgs::msg::VehicleStatus::ARMING_STATE_DISARMED};
   uint8_t nav_state_{px4_msgs::msg::VehicleStatus::NAVIGATION_STATE_MANUAL};
+  bool landed_{false};
   float current_x_{0.0f};
   float current_y_{0.0f};
   float current_altitude_{0.0f};
@@ -115,6 +119,9 @@ private:
   rclcpp::Publisher<px4_msgs::msg::TrajectorySetpoint>::SharedPtr trajectory_setpoint_pub_;
   rclcpp::Subscription<px4_msgs::msg::VehicleStatus>::SharedPtr vehicle_status_sub_;
   rclcpp::Subscription<px4_msgs::msg::VehicleLocalPosition>::SharedPtr vehicle_local_position_sub_;
+
+  rclcpp::Publisher<std_msgs::msg::Bool>::SharedPtr search_result_pub_;
+  rclcpp::Subscription<px4_msgs::msg::VehicleLandDetected>::SharedPtr land_detected_sub_;
 
   rclcpp::Service<swathline_interfaces::srv::StartSearch>::SharedPtr start_search_srv_;
 };

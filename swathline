@@ -13,7 +13,7 @@ CONTAINER_USERNAME="developer"
 
 usage() {
     cat <<EOF
-Usage: $(basename "$0") <image|up|shell|sim|build|launch|mission|qgc|lint|format|gpu|down>
+Usage: $(basename "$0") <image|up|shell|sim|build|launch|mission|obstacle-course|qgc|lint|format|gpu|down>
 
   image   build the Docker image (slow; only after Dockerfile changes)
   up      create (or resume) swathline_sim, bind-mounting the repo at /workspace,
@@ -28,6 +28,8 @@ Usage: $(basename "$0") <image|up|shell|sim|build|launch|mission|qgc|lint|format
           e.g. ./swathline launch params_file:=/workspace/my_params.yaml
   mission [WIDTH [HEIGHT [SWATH_WIDTH [ALTITUDE]]]]
           start a rectangular mission (defaults: 20 20 4 10)
+  obstacle-course [--timeout SECONDS]
+          run the recorded SITL survey and wait for its result (default: 360 s)
   qgc     launch the host QGroundControl application (requires QGroundControl installed)
   lint    run clang-tidy over src/ in swathline_sim (needs ./swathline build first)
   format  run the pre-commit clang-format hook on all files, on the host, so the
@@ -143,6 +145,13 @@ case "${1:-}" in
             exit 2
         fi
         "${compose[@]}" exec --user "$CONTAINER_USERNAME" sim /workspace/scripts/container/mission_launch.sh "$@"
+        ;;
+    obstacle-course)
+        shift
+        "${compose[@]}" exec -T --user "$CONTAINER_USERNAME" \
+            --env HEADLESS="${HEADLESS:-1}" --env SIM_DEPTH_STDDEV="${SIM_DEPTH_STDDEV:-0}" \
+            sim bash -c 'source /workspace/scripts/container/source.sh &&
+                exec flock -n /tmp/swathline-obstacle-course.lock python3 -u /workspace/scripts/container/obstacle_course.py "$@"' obstacle-course "$@"
         ;;
     lint)
         "${compose[@]}" exec --user "$CONTAINER_USERNAME" sim bash -c \
