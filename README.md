@@ -1,37 +1,75 @@
 # SwathLine
 
-SwathLine runs polygon survey missions in Gazebo with PX4 SITL and ROS 2.
-The simulated aircraft takes off, covers the survey area, uses the MarginNav
-local planner to avoid obstacles, then returns home and lands.
+**Polygon survey missions with ROS 2, PX4 SITL, and Gazebo**
 
-## Obstacle-course demo
+SwathLine flies a simulated quadrotor through a complete survey mission. A
+coverage planner turns a polygon into back-and-forth passes, and the MarginNav
+local planner uses forward depth data to avoid obstacles during the survey and
+return flight.
 
-![Top-down replay of the PX4 flight path around a block within the survey area](docs/figures/obstacle-course-run.gif)
+## 1. Quick start
 
-The 14-second replay uses PX4 ground-truth position telemetry from a completed run of
-`./swathline obstacle-course`. The dashed outline marks the requested survey
-area and the filled rectangle shows the obstacle footprint.
-
-## Run it
-
-From the checkout root with Docker and the Compose plugin installed, run:
+Install Docker with the Compose plugin, then clone and build SwathLine.
 
 ```bash
+git clone https://github.com/AugustLind/SwathLine.git
+cd SwathLine
 ./swathline image
 ./swathline up
 ./swathline build
 ./swathline obstacle-course
 ```
 
-The final command starts the simulator and ROS nodes, sends the survey mission,
-and waits for coverage completion, landing, and disarming. See the
-[simulator guide](docs/simulation.md#running-the-sim) for the Gazebo GUI.
+The course command starts PX4 SITL, Gazebo, and the ROS nodes, then sends the
+survey mission. A successful run ends with
+`Obstacle course successful: coverage completed, landed and disarmed.`
+
+The simulator runs headless by default. With a local X11 display available to
+Docker, use `HEADLESS=0 ./swathline obstacle-course` to watch in Gazebo. See the
+[simulation guide](docs/simulation.md#running-the-sim) for display and GPU setup.
+
+## 2. Obstacle-course demo
+
+![Top-down replay of the PX4 flight path around a block within the survey area](docs/figures/obstacle-course-run.gif)
+
+This 14-second replay shows PX4 ground-truth position from a completed run of
+the quick-start command. The dashed outline is the requested survey polygon,
+the orange block is the obstacle footprint, and the blue trace is the path the
+aircraft flew. The elapsed time and height readouts show the flight from arming
+through landing. [Course configuration and verification](docs/margin-nav.md#gazebo-obstacle-course)
+
+## 3. Run your own survey
+
+With the container running and the workspace built, run each command in its own
+terminal. Wait for the simulator and ROS nodes to start before sending the
+mission.
+
+```bash
+./swathline sim
+./swathline launch
+./swathline mission 30 15 3 12
+```
+
+This requests a 30 × 15 m rectangular survey with a 3 m swath width at 12 m
+altitude. Run `./swathline mission` without arguments for the default survey.
+When finished, run `./swathline down`. [CLI reference](docs/simulation.md#running-the-sim)
+
+## 4. MarginNav planner and paper
+
+MarginNav checks whether a candidate motion can reach its target speed, make
+progress, and brake with clearance from observed obstacles. It favors more
+braking clearance among candidates close to the best available progress.
+[Planner design and flight integration](docs/margin-nav.md)
+
+*MarginNav: Braking-Clearance Preference for Quadrotor Local Planning* describes
+the planner, its offline selector comparison, and preliminary Gazebo results.
+[Preprint PDF](docs/paper/marginnav.pdf) · [Source and evaluation data](docs/paper/)
 
 ## Guides
 
-- [Simulator setup and CLI reference](docs/simulation.md)
-- [RGB camera and range finder configuration](docs/cameras-and-range.md)
-- [Forward depth camera and sensor noise](docs/depth-camera.md)
-- [ROS packages and flight architecture](docs/architecture.md)
-- [MarginNav planner and obstacle course](docs/margin-nav.md)
-- [MarginNav preprint](docs/paper/marginnav.pdf) and [source and data](docs/paper/)
+| Topic | Guide |
+| --- | --- |
+| Build, Docker, GPU, and QGroundControl | [Simulation setup](docs/simulation.md) |
+| Package layout and mission control flow | [ROS architecture](docs/architecture.md) |
+| RGB camera sources and down-facing range finder | [Cameras and range finder](docs/cameras-and-range.md) |
+| Depth topics, frames, and simulated noise | [Forward depth camera](docs/depth-camera.md) |
