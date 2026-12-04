@@ -136,6 +136,7 @@ def main():
 
     outcome = "unsuccessful"
     error_message = None
+    report_error = None
     measurements = None
     try:
         with ExitStack() as output:
@@ -149,10 +150,6 @@ def main():
             try:
                 run_session(scenario, env, scripts, args.timeout, measurements)
                 outcome = "completed"
-                if measurements and (
-                    not measurements.pose_samples or not measurements.latencies
-                ):
-                    raise RuntimeError("missing Gazebo poses or planner timing samples")
             except (
                 RuntimeError,
                 OSError,
@@ -164,7 +161,12 @@ def main():
                 raise
             finally:
                 if measurements:
-                    report.write(measurements.summary(outcome, error_message))
+                    report_contents, report_error = measurements.finalize_report(
+                        outcome, error_message
+                    )
+                    report.write(report_contents)
+            if report_error is not None:
+                raise RuntimeError(report_error)
     except (
         ValueError,
         RuntimeError,

@@ -104,12 +104,18 @@ class CourseMeasurements:
             self.holds[reason] = self.holds.get(reason, 0) + 1
         self.previous_hold = reason
 
-    def summary(self, outcome, error):
+    def finalize_report(self, outcome, error):
         ordered = sorted(self.latencies)
         with self.pose_lock:
             minimum_clearance = self.minimum_clearance
             pose_samples = self.pose_samples
-        return (
+        if (
+            outcome == "completed"
+            and error is None
+            and (not pose_samples or not ordered)
+        ):
+            error = "missing Gazebo poses or planner timing samples"
+        report = (
             json.dumps(
                 {
                     "configuration": self.config,
@@ -128,3 +134,4 @@ class CourseMeasurements:
             )
             + "\n"
         )
+        return report, error
