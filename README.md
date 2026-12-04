@@ -7,7 +7,17 @@ coverage planner turns a polygon into back-and-forth passes, and the MarginNav
 local planner uses forward depth data to avoid obstacles during the survey and
 return flight.
 
-## 1. Quick start
+## Obstacle-course demo
+
+![Top-down replay of the PX4 flight path around a block within the survey area](docs/figures/obstacle-course-run.gif)
+
+This 14-second replay shows PX4 ground-truth position from a completed run of
+the quick-start command. The dashed outline is the requested survey polygon,
+the orange block is the obstacle footprint, and the blue trace is the path the
+aircraft flew. The elapsed time and height readouts show the flight from arming
+through landing. [Course configuration and verification](docs/margin-nav.md#gazebo-obstacle-course)
+
+## Quick start
 
 Install Docker with the Compose plugin, then clone and build SwathLine.
 
@@ -28,18 +38,6 @@ The simulator runs headless by default. With a local X11 display available to
 Docker, use `HEADLESS=0 ./swathline obstacle-course` to watch in Gazebo. See the
 [simulation guide](docs/simulation.md#running-the-sim) for display and GPU setup.
 
-## 2. Obstacle-course demo
-
-![Top-down replay of the PX4 flight path around a block within the survey area](docs/figures/obstacle-course-run.gif)
-
-This 14-second replay shows PX4 ground-truth position from a completed run of
-the quick-start command. The dashed outline is the requested survey polygon,
-the orange block is the obstacle footprint, and the blue trace is the path the
-aircraft flew. The elapsed time and height readouts show the flight from arming
-through landing. [Course configuration and verification](docs/margin-nav.md#gazebo-obstacle-course)
-
-## 3. Run your own survey
-
 With the container running and the workspace built, run each command in its own
 terminal. Wait for the simulator and ROS nodes to start before sending the
 mission.
@@ -54,7 +52,7 @@ This requests a 30 × 15 m rectangular survey with a 3 m swath width at 12 m
 altitude. Run `./swathline mission` without arguments for the default survey.
 When finished, run `./swathline down`. [CLI reference](docs/simulation.md#running-the-sim)
 
-## 4. MarginNav planner and paper
+## Guides
 
 MarginNav checks whether a candidate motion can reach its target speed, make
 progress, and brake with clearance from observed obstacles. It favors more
@@ -64,8 +62,6 @@ braking clearance among candidates close to the best available progress.
 *MarginNav: Braking-Clearance Preference for Quadrotor Local Planning* describes
 the planner, its offline selector comparison, and preliminary Gazebo results.
 [Preprint PDF](docs/paper/marginnav.pdf) · [Source and evaluation data](docs/paper/)
-
-## Guides
 
 | Topic | Guide |
 | --- | --- |
