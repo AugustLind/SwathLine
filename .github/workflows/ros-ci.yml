@@ -132,6 +132,42 @@ jobs:
             --ctest-args -E '^(lint_cmake|uncrustify)$'
           colcon test-result --verbose
 
+  obstacle-course-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      SIM_GPU: none
+      HEADLESS: "1"
+      SIM_DEPTH_STDDEV: "0"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Make room for the simulator image
+        shell: bash
+        run: |
+          # The PX4 and Gazebo image alone uses about 15 GB of disk.
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet
+
+      - name: Build and start the simulator
+        timeout-minutes: 45
+        shell: bash
+        run: |
+          mkdir -p log/smoke
+          ./swathline image 2>&1 | tee log/smoke/image.log
+          ./swathline up 2>&1 | tee log/smoke/startup.log
+          ./swathline build 2>&1 | tee log/smoke/build.log
+
+      - name: Run the public obstacle-course demo
+        shell: bash
+        run: ./swathline obstacle-course 2>&1 | tee log/smoke/obstacle-course.log
+
+      - name: Upload failure logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: obstacle-course-smoke-logs
+          path: log/smoke/
+
   lint:
     runs-on: ubuntu-24.04
     steps:
