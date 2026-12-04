@@ -1,0 +1,253 @@
+% Requires the IEEEtran class (TeX Live: texlive-publishers).
+% From docs/paper, run pdflatex -halt-on-error marginnav.tex twice.
+% Regenerate offline evidence and vector plots with python3 generate_figures.py.
+\documentclass[letterpaper,10pt,journal,twoside]{IEEEtran}
+\usepackage{amsmath,amsfonts,booktabs,graphicx,microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={MarginNav: Braking-Clearance Preference for Quadrotor Local Planning},
+  pdfauthor={SwathLine project}
+}
+\markboth{SwathLine Project Preprint}{MarginNav: Braking-Clearance Preference for Quadrotor Local Planning}
+\title{MarginNav: Braking-Clearance Preference for Quadrotor Local Planning}
+\author{SwathLine project}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A local quadrotor maneuver can satisfy a nominal obstacle clearance while leaving little extra space during braking. MarginNav samples steer--coast--brake maneuvers and favors braking clearance among feasible candidates that retain at least 90\% of the best available horizontal progress. It uses conservative continuous checks against observed depth points and supplies commands to the SwathLine survey controller. In a deterministic single-point fixture, the preference increases modeled braking clearance from 0.90 to 2.42\,m while reducing progress from 7.50 to 7.10\,m. Across 1,891 deterministic point placements, the preference increased modeled braking clearance in 267 cases, with a maximum progress loss of 5.37\%. Two historical Gazebo flights exercised search and return around a block with clean and noisy depth. These preliminary results characterize local selection and demonstrate simulation integration. A paired selector study is planned to measure flight-level effects.
+\end{abstract}
+\begin{IEEEkeywords}
+Quadrotors, motion planning, obstacle avoidance, depth sensing.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{A}{ polygon} survey controller needs to follow coverage waypoints and return to launch even when the straight line to the next target passes through an obstacle. At the local planning scale, a quadrotor may have several commands that clear the latest depth points and eventually stop. Ranking those commands solely by progress can select a braking segment that passes close to the observations. Extra clearance during braking could provide room for depth or tracking error, at a cost in progress. Figure~\ref{fig:fixture} shows how two maneuvers with the same speed profile can leave different braking clearance.
+
+We study how to allocate that cost in the candidate selector. MarginNav searches for a finite, dynamically bounded maneuver with a resting endpoint. It uses clearance over the entire maneuver for admissibility and capped braking clearance for ranking within a progress budget. The separation exposes a controlled comparison against progress-only selection.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.84\textwidth]{figures/fixture.pdf}
+\caption{Original single-point fixture. (a) Modeled horizontal paths. Dashed lines show steering and coasting, solid lines show braking, and dots mark resting endpoints. The shaded disk is the 0.75\,m clearance radius around the observed point. (b) The two modeled speed profiles coincide. Both enter braking at 2.5\,s and come to rest at 4.0\,s.}
+\label{fig:fixture}
+\end{figure*}
+
+\section{Related work}
+The Dynamic Window Approach searches velocities reachable under acceleration limits and restricts motion to commands from which a mobile robot can stop before collision. Its objective includes goal heading, velocity, and obstacle clearance \cite{dwa}. MarginNav shares the use of stopping admissibility and studies a phase-specific clearance preference constrained by endpoint progress for a quadrotor.
+
+EGO-Planner uses local obstacle information and gradient-based B-spline optimization to produce smooth, dynamically feasible three-dimensional quadrotor trajectories without building a full Euclidean signed distance field \cite{ego}. MarginNav samples a finite family of motions with horizontal cruise velocities and checks them directly against observed points. The present comparison concerns selection within that family. A matched planner benchmark would be needed for comparative claims about EGO-Planner.
+
+\section{Method}
+\subsection{Motion model}
+Let $p_0,v_0\in\mathbb R^3$ be the measured position and velocity in local north--east--down (NED) coordinates. Let $g$ be the waypoint and $Q$ the observed obstacle points. Denote horizontal projection by $H$, the initial horizontal distance by $D=\|H(g-p_0)\|$, the acceleration and speed bounds by $A$ and $V$, and the required clearance by $r$. A phase with constant acceleration $a$ updates the state after duration $t$ by
+\begin{equation}
+\label{eq:motion}
+ p'=p+vt+\tfrac12 at^2,\qquad v'=v+at.
+\end{equation}
+Using \eqref{eq:motion}, a candidate steers from $v_0$ to a horizontal cruise velocity $u$, coasts for $T=1$\,s, and brakes from $u$ to zero. A change $\Delta v$ takes $\|\Delta v\|/A$ with acceleration along $\Delta v$. Phases with zero velocity change take zero time. Velocity is affine within each phase, so endpoint speed bounds suffice for the entire phase. The steering check includes vertical drift from the measured initial velocity.
+
+\subsection{Candidate generation}
+The cruise speed ceiling is the smaller of $V$ and the nonnegative solution of $sT+s^2/A=D$. The second term accounts for acceleration and braking in straight rest-to-rest motion. A moving start uses the measured velocity and can have a different endpoint. The planner samples four speeds (100\%, 75\%, 50\%, and 25\% of the ceiling) at each of 24 headings spaced by $15^\circ$ around the goal bearing. If the first pass yields zero feasible advancing candidates, a second pass interleaves headings with a $7.5^\circ$ offset. The total is at most 192 candidates.
+
+\subsection{Continuous clearance checks}
+Coasting and braking trace line segments. Steering from rest also traces a segment. For a moving start, the planner divides the steering arc into eight intervals. On an interval of length $\Delta t$, the curve differs from its chord by $a\Delta t^2(\lambda^2-\lambda)/2$ at normalized time $\lambda\in[0,1]$. Strict separation greater than $r+\|a\|\Delta t^2/8$ from each point to the chord therefore suffices for separation greater than $r$ along the arc. Exact segment distance is used for straight phases. Reach bounds and expanded segment bounding boxes prune point queries. Sorting the nearby points costs $O(n\log n)$ for $n$ nearby points, and each chord can still require a scan linear in $n$.
+
+\subsection{Selection and fallback}
+For resting endpoint $p_i$, the progress of candidate $i$ is
+\begin{equation}
+\label{eq:progress}
+ P_i=D-\|H(g-p_i)\|.
+\end{equation}
+For progress defined by \eqref{eq:progress}, only candidates with $P_i>10^{-6}$\,m and passing all phase checks enter the feasible set. Let $P^*$ be their maximum progress, and let $B_i$ be the minimum point-to-segment distance during braking ($+\infty$ for an empty cloud). MarginNav ranks candidates by the lexicographic pair
+\begin{equation}
+\label{eq:ranking}
+ \bigl(\min(B_i,2r),P_i\bigr),\qquad P_i\ge 0.9P^* .
+\end{equation}
+Remaining ties retain enumeration order. The implementation compares squared clearance in \eqref{eq:ranking}. The cap makes extra braking distance beyond $2r$ irrelevant to ranking. The progress budget is a per-decision bound relative to the sampled feasible set.
+
+If advancement is unavailable, or the initial speed exceeds $V$, the planner returns a hold with an immediate straight braking phase and a flag indicating whether that phase cleared the observed points. Stale or invalid point data cannot verify a brake. Invalid measured state or planning limits suppress executable phases.
+
+\section{System integration}
+SwathLine uses ROS~2, Gazebo, and PX4 software-in-the-loop (Fig.~\ref{fig:integration}). The detector projects valid forward-depth pixels into a timestamped, voxelized point cloud. The mission finite-state machine associates each cloud with the nearest attitude and position sample within 50\,ms, using Gazebo time and compensating for PX4 estimator lag. It applies the camera mount transform and works in local NED. The simulation defaults are $r=0.75$\,m, $V=3$\,m/s, $A=2$\,m/s$^2$, and a cloud age limit of 0.25\,s \cite{implementation}.
+
+During search and return, the controller aligns yaw toward the active waypoint before advancing. For an advancing maneuver or a verified brake, it samples planned velocity one control interval ahead and derives the acceleration setpoint from the planned velocity change over that interval. The controller remains the sole publisher of PX4 trajectory setpoints. On stale observations, stalled simulator time, or unverified braking it requests zero velocity and acceleration. Near a target, altitude correction has a separate observed-point check along the vertical column. The local planner's scope is search and return.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=1pt, align=center, font=\small,
+              inner xsep=5pt, inner ysep=4pt},
+  link/.style={-{Latex[length=4pt]}, line width=0.5pt},
+  node distance=8mm and 4mm
+]
+\node[box] (depth) {Depth camera\\and calibration};
+\node[box, right=of depth] (odom) {PX4 odometry\\and sim clock};
+\node[box, below=of depth] (cloud) {Depth points\\at capture time};
+\node[box, below=of odom] (transform) {Pose matching\\and NED transform};
+\node[box, below=of transform] (planner) {MarginNav\\advance or hold};
+\node[box, below=of cloud] (target) {Survey or return\\waypoint};
+\node[box, below=of planner] (px4) {FSM setpoints\\to PX4 Offboard};
+\draw[link] (depth) -- (cloud);
+\draw[link] (odom) -- (transform);
+\draw[link] (cloud) -- (transform);
+\draw[link] (target) -- (planner);
+\draw[link] (transform) -- (planner);
+\draw[link] (planner) -- (px4);
+\end{tikzpicture}
+\caption{Data and command flow. The mission controller supplies waypoint intent, evaluates the planner result, and publishes velocity and acceleration setpoints.}
+\label{fig:integration}
+\end{figure}
+
+\section{Preliminary results}
+The offline comparisons use identical inputs and the settings in Table~\ref{tab:setup}.
+
+\begin{table}[tb]
+\centering
+\caption{Parameters used in the offline selector comparison}
+\label{tab:setup}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Parameter & Value\\
+\midrule
+Initial speed / target distance & 0\,m/s / 20\,m\\
+Required clearance $r$ & 0.75\,m\\
+Limits $V$ / $A$ & 3\,m/s / 2\,m/s$^2$\\
+Coast duration $T$ & 1\,s\\
+Progress fraction / clearance cap & 0.90 / $2r$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Deterministic fixture}
+The vehicle starts at rest at $(0,0,0)$, with a target at $(20,0,0)$\,m and one obstacle point at $(6,0.9,0)$\,m. With the default limits, the straight candidate cruises at 3\,m/s, enters braking 5.25\,m from the start, and stops at 7.50\,m. The point projects onto its braking segment, so clearance is its 0.90\,m lateral offset. The preference selects a candidate offset by $-15^\circ$ with the same cruise speed. For this fixture the maximum-progress candidate is unique, so setting the progress fraction to 1.0 reproduces the baseline. Figure~\ref{fig:fixture} shows both modeled paths. Table~\ref{tab:fixture} reports uncapped braking clearance. The mirrored fixture checks that the corresponding choice changes sides \cite{implementation}.
+
+\begin{table}[htbp]
+\centering
+\caption{Single-point fixture. Clearance is the uncapped braking minimum.}
+\label{tab:fixture}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Selector & Progress (m) & Clearance (m)\\
+\midrule
+Progress only & 7.50 & 0.90\\
+Braking preference & 7.10 & 2.42\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+\subsection{Offline point-placement sweep}
+We ran both selectors on 1,891 identical inputs with one point on a 0.1\,m grid spanning 2--8\,m north and 0--3\,m east, at the same height as the resting vehicle. The target and limits match the fixture. The baseline selects the greatest progress and uses the first enumerated candidate on an exact tie. The harness compiles MarginNav from repository revision \texttt{1219b1c} twice and changes only the final selector comparison in the baseline. It integrates the returned phases and computes uncapped distance to the braking segment. The accompanying CSV records point positions, outcomes, progress, braking distances to the point, and segment endpoints for both selectors.
+
+All pairs returned advancing commands. Braking clearance increased in 267 pairs (14.1\%) and was equal to numerical tolerance ($10^{-8}$\,m) in the rest. Among improved pairs the median gain was 1.57\,m and the maximum was 1.94\,m. The largest relative progress loss was 5.37\%. Figure~\ref{fig:sweep} shows where the ranking changes. These grid counts describe one family of single-point scenes and depend on the tested region and spacing.
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\columnwidth]{figures/sweep.pdf}
+\caption{Offline selector sweep over 1,891 point placements. Top shows preference minus baseline uncapped braking clearance. Bottom shows progress loss relative to the baseline. The cross locates the original $(6,0.9)$\,m fixture. Each grid cell is one pair of planner calls from rest.}
+\label{fig:sweep}
+\end{figure}
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=0.91\columnwidth]{figures/course.pdf}
+\caption{Gazebo obstacle-course geometry in east--north world coordinates. The historical flights passed the first block during search and return. The dashed outline marks the survey boundary. Obstacle footprints come from the SDF \cite{course}, and the survey corners come from the pilot guide \cite{implementation}.}
+\label{fig:course}
+\end{figure}
+
+\subsection{Historical Gazebo pilot flights}
+The historical pilot used the stock x500 depth model on Gazebo Harmonic 8.11.0, before the seeded launch workflow was added. The survey and return altitude were 1.5\,m, and the route crossed the east--west span of the first block (Fig.~\ref{fig:course}). The first block is a 2\,m cube centered at $(8,0,1)$\,m in world coordinates. Clearance is the minimum sampled distance from the model origin to the box. Latency measures the planner call \cite{implementation}.
+
+\begin{table}[htbp]
+\centering
+\caption{Historical pilots. Both passed the first block during search and return, landed, and disarmed. Latency entries are median and p95.}
+\label{tab:pilots}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Depth input & Clearance (m) & Latency (ms)\\
+\midrule
+Clean & 0.68 & 1.93 / 4.61\\
+Gaussian, $\sigma=0.02$\,m & 0.58 & 16.08 / 35.62\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=0.92\columnwidth]{figures/pilots.pdf}
+\caption{Historical flight summaries. Bars show each flight's minimum sampled model-origin clearance from the first block. Filled and open latency markers show the median and p95 respectively. Each depth condition has one flight.}
+\label{fig:pilots}
+\end{figure}
+
+Figure~\ref{fig:pilots} compares the two flight summaries. The noisy flight intermittently held on stale depth and resumed on fresh observations. A stationary check gave a median temporal depth standard deviation of 0.019\,m over 20 frames. Separate integration checks observed zero velocity and acceleration during a depth outage, recovery after depth returned, and sustained holds for a waypoint inside the block. The pilots used the same planner policy. Their clearance and latency values characterize these individual runs.
+
+\subsection{Stationary depth-noise calibration}
+A separate Gazebo Harmonic 8.11.0 verification used seed 24 for three starts in the same obstacle world. The simulated gyro, accelerometer, and GPS position noise settings were 0.002\,rad/s, 0.02\,m/s$^2$, and 0.5\,m. Table~\ref{tab:calibration} gives the observed depth statistics. The first finite $12\times12$ patch was identical across the two noisy starts, while the batches of subsequent frames were collected asynchronously through ROS \cite{depthcal}.
+
+\begin{table}[tb]
+\centering
+\caption{Stationary depth-noise verification. Observed values are median per-pixel temporal standard deviations over 24 center patches.}
+\label{tab:calibration}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Start & Configured (m) & Observed (m)\\
+\midrule
+Control & 0 & $\approx0$\\
+Noise A & 0.020 & 0.01990\\
+Noise B & 0.020 & 0.01968\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Planned evaluation protocol}
+The hypothesis is that braking-clearance preference reduces near contacts under depth and tracking error, with a possible mission-time or progress cost. Compare two selectors on the same planner. The baseline chooses maximum progress and retains enumeration order on exact ties. The preference uses the ranking above. Keep candidate generation, refinement, clearance scoring and feasibility checks, fallback, sensing, and control fixed. Recompute the common candidate set from each run's current observations, since closed-loop trajectories can produce different viewpoints. Replay identical state and cloud inputs to compare the two choices on identical feasible sets.
+
+Pair simulation runs by world, initial state, survey or waypoint targets, simulator settings, and depth-noise seed. Run both selectors with clean depth and with seeded Gaussian depth noise, including the historical 0.02\,m standard deviation. Include an open route, a single obstacle, a narrow passage, and a dead end to distinguish normal progress, avoidance, and safe stopping behavior. Reset between runs and alternate selector order within each condition. Record simulator and source revisions, configuration, planned seeds, and any timeouts. Use the default 90\% fraction and $2r$ cap for the primary comparison, then vary each separately for sensitivity.
+
+Count success only when the assigned survey completes and the vehicle subsequently lands and disarms. Report aborts, timeouts, and collisions as outcomes, with rates by scenario and depth condition. Measure route length, mission duration, counts and duration of holds by brake-verification status, and median and p95 planner latency. Compute sampled ground-truth clearance from the vehicle model origin to the nearest obstacle collision geometry in world coordinates, logging pose timestamps and the sampling rate. Report the distribution of run minima and the fraction of runs below a predeclared near-contact threshold defined using the modeled vehicle footprint and desired margin. Record collision events separately from origin clearance. Log predicted braking clearance with the command timestamp and pose to distinguish model checks from realized separations.
+
+Report paired differences and uncertainty across seeds for the noisy conditions, and retain failed runs in completion and collision denominators. Report time and path-length comparisons for completed pairs with their denominators. The deterministic fixture isolates one decision and the historical flights exercise integration. The paired selector outcomes remain unmeasured.
+
+\section{Limitations}
+Clearance is conditional on the supplied points and the constant-acceleration model. Occlusion, missing depth returns, finite sampling, pose alignment error, and actuation or tracking error can reduce actual clearance. A fresh empty cloud provides no observed obstacle points. Stopping distance under a zero-velocity command depends on the controller and vehicle dynamics. Sampled model-origin distances can miss intersample minima and do not measure airframe-to-obstacle separation.
+
+The finite heading set can miss narrow passages. The positive-progress rule and horizontal cruise family can hold indefinitely where retreat or a change of altitude is needed. The progress budget applies to a single choice and imposes no bound on total travel time or path length. The scope is static obstacles in simulation. Hardware behavior and comparative performance against other planners remain open.
+
+\section{Conclusion}
+MarginNav exposes braking clearance as a local selection objective with a bounded loss in modeled progress. The offline sweep quantifies the modeled trade-off, and the Gazebo pilots exercise survey integration. The planned paired study will test whether the selector improves realized clearance and measure its cost in closed-loop operation.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{dwa}
+D. Fox, W. Burgard, and S. Thrun.
+The dynamic window approach to collision avoidance.
+\emph{IEEE Robotics \& Automation Magazine}, 4(1):23--33, 1997.
+\href{https://doi.org/10.1109/100.580977}{doi:10.1109/100.580977}.
+
+\bibitem{ego}
+X. Zhou, Z. Wang, H. Ye, C. Xu, and F. Gao.
+EGO-Planner: An ESDF-free gradient-based local planner for quadrotors.
+\emph{IEEE Robotics and Automation Letters}, 6(2):478--485, 2021.
+\href{https://doi.org/10.1109/LRA.2020.3047728}{doi:10.1109/LRA.2020.3047728}.
+
+\bibitem{implementation}
+SwathLine project.
+\href{https://github.com/AugustLind/drone_autonomy_stack/blob/052dd02/docs/local-planner.md}{Local planner guide and historical pilot report} and
+\href{https://github.com/AugustLind/drone_autonomy_stack/blob/052dd02/src/ros/navigator/test/test_local_planner.cpp}{deterministic fixtures}.
+Repository revision \texttt{052dd02}.
+
+\bibitem{course}
+SwathLine project.
+\href{https://github.com/AugustLind/drone_autonomy_stack/blob/052dd02/config/sim/worlds/obstacle_course.sdf}{Gazebo obstacle-course SDF}.
+Repository revision \texttt{052dd02}.
+\bibitem{depthcal}
+SwathLine project.
+\href{https://github.com/AugustLind/drone_autonomy_stack/blob/052dd02/docs/depth-camera.md}{Depth camera and seeded SITL sensor-noise verification}.
+Repository revision \texttt{052dd02}.
+\end{thebibliography}
+\end{document}
