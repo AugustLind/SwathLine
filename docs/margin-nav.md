@@ -71,6 +71,9 @@ aborted mission, simulator failure, or timeout exits unsuccessfully. The
 default timeout is 360 seconds, including startup. Use
 `./swathline obstacle-course --timeout 480` to allow more time.
 
+The [larger full-area survey](survey-course.md) keeps this small course available
+while exercising obstacles in multiple parts of a denser map.
+
 ### Reproduce the clean and seeded-noise comparison
 
 Run the two measured conditions sequentially using the same course and seed.
@@ -95,8 +98,10 @@ A failed flight saves the error and any measurements
 collected before it stopped. A completed flight with missing pose or timing
 samples exits unsuccessfully and records the measurement error.
 
-- **Clearance** is the minimum sampled 3D point-to-box distance from the
-  Gazebo `x500_depth_range_0` model origin to the first block's collision box.
+- **Clearance** is the minimum sampled 3D point-to-solid distance from the
+  Gazebo `x500_depth_range_0` model origin to course obstacle solids. Historical
+  reports below measured only the first block; current reports measure every
+  `obstacle_` box and cylinder, including box yaw.
   The world SDF places this axis-aligned 2 × 2 × 2 m box at (8, 0, 1) m in
   east–north–up coordinates. The sampler reads Gazebo's dynamic world poses
   during the session. A model origin inside the box has zero clearance.

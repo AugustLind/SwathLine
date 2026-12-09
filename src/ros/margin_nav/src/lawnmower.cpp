@@ -94,7 +94,10 @@ std::vector<Waypoint> generate_lawnmower(const Area& area, double swath_width, d
     yy += y * y;
   }
   const double theta = 0.5 * std::atan2(2.0 * xy, xx - yy);
-  Vec u{std::cos(theta), std::sin(theta)};
+  // Preserve exact cardinal axes: cos(pi/2) roundoff can move a polygon
+  // boundary outside the half-open scan intersection and drop an entire leg.
+  Vec u = xy == 0.0 ? (xx >= yy ? Vec{1.0, 0.0} : Vec{0.0, 1.0})
+                    : Vec{std::cos(theta), std::sin(theta)};
   if (u.x < 0.0 || (u.x == 0.0 && u.y < 0.0)) {
     u.x = -u.x;
     u.y = -u.y;

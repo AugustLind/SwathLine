@@ -69,3 +69,5 @@ the planner, its offline selector comparison, and preliminary Gazebo results.
 | Package layout and mission control flow | [ROS architecture](docs/architecture.md) |
 | RGB camera sources and down-facing range finder | [Cameras and range finder](docs/cameras-and-range.md) |
 | Depth topics, frames, and simulated noise | [Forward depth camera](docs/depth-camera.md) |
+
+For a larger, denser map and full-area survey, see the [survey course](docs/survey-course.md).

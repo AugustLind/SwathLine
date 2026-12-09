@@ -1,0 +1,15 @@
+INFO  [commander] Takeoff detected
+[swathline_mission_node-1] [INFO] [1796788653.437074221] [swathline_mission_node]: Search path generated: 9 waypoints.
+[swathline_mission_node-1] [INFO] [1796788664.942053886] [swathline_mission_node]: Completed segment 1/8.
+[swathline_mission_node-1] [INFO] [1796788691.442606050] [swathline_mission_node]: Completed segment 2/8.
+[swathline_mission_node-1] [INFO] [1796788700.642760467] [swathline_mission_node]: Completed segment 3/8.
+[swathline_mission_node-1] [INFO] [1796788801.841615071] [swathline_mission_node]: Completed segment 4/8.
+[swathline_mission_node-1] [INFO] [1796788810.242072037] [swathline_mission_node]: Completed segment 5/8.
+[swathline_mission_node-1] [INFO] [1796788834.345111770] [swathline_mission_node]: Completed segment 6/8.
+[swathline_mission_node-1] [INFO] [1796788843.044641226] [swathline_mission_node]: Completed segment 7/8.
+[swathline_mission_node-1] [INFO] [1796788869.542826738] [swathline_mission_node]: Completed segment 8/8.
+[swathline_mission_node-1] [INFO] [1796788869.637408247] [swathline_mission_node]: Search complete. Returning.
+INFO  [commander] Landing detected
+INFO  [commander] Disarmed by landing
+[swathline_mission_node-1] [INFO] [1796788890.637140082] [swathline_mission_node]: Landed and disarmed.
+Obstacle course successful: coverage completed, landed and disarmed.

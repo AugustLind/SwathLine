@@ -1,0 +1,16 @@
+/world/survey_course/model/obstacle_block_edge/link/link/sensor/contact/contact
+/world/survey_course/model/obstacle_block_gap/link/link/sensor/contact/contact
+/world/survey_course/model/obstacle_block_middle/link/link/sensor/contact/contact
+/world/survey_course/model/obstacle_block_south/link/link/sensor/contact/contact
+/world/survey_course/model/obstacle_block_west/link/link/sensor/contact/contact
+/world/survey_course/model/obstacle_pillar_east/link/link/sensor/contact/contact
+/world/survey_course/model/obstacle_pillar_gap_a/link/link/sensor/contact/contact
+/world/survey_course/model/obstacle_pillar_gap_b/link/link/sensor/contact/contact
+/world/survey_course/model/obstacle_pillar_middle/link/link/sensor/contact/contact
+/world/survey_course/model/obstacle_pillar_north/link/link/sensor/contact/contact
+/world/survey_course/model/obstacle_wall_east/link/link/sensor/contact/contact
+/world/survey_course/model/obstacle_wall_south/link/link/sensor/contact/contact
+Publishers [Address, Message Type]:
+  tcp://127.0.0.1:41965, gz.msgs.Contacts
+Subscribers [Address, Message Type]:
+  tcp://127.0.0.1:45191, gz.msgs.Contacts
