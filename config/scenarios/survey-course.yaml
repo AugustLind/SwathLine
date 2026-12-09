@@ -1,0 +1,10 @@
+# Corners in local NED (x=north, y=east); altitude is above takeoff.
+world: survey_course
+seed: 24
+corners:
+  - {x: -6.0, y: 2.0}
+  - {x: -6.0, y: 32.0}
+  - {x: 6.0, y: 32.0}
+  - {x: 6.0, y: 2.0}
+swath_width: 4.0
+altitude: 1.5

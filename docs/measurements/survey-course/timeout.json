@@ -1,0 +1,142 @@
+{
+  "recording_commit": "9cdc2ca",
+  "report_kind": "curated summary; full runtime diagnostics are generated under log/",
+  "configuration": {
+    "scenario_file": "config/scenarios/survey-course.yaml",
+    "ros_parameters_file": "config/ros/survey-course.yaml",
+    "world_file": "config/sim/worlds/survey_course.sdf",
+    "headless": "1",
+    "timeout_s": 45,
+    "nav_dll_act": 0,
+    "depth_stddev_m": 0.0,
+    "range_stddev_m": 0.0,
+    "noise_seed": 24,
+    "sensor_outages": {}
+  },
+  "mission_outcome": "unsuccessful",
+  "successful": false,
+  "error": "timed out waiting for the mission result",
+  "minimum_sampled_clearance_m": 1.8917273529432022,
+  "pose_samples": 1897,
+  "obstacle_minima": {
+    "obstacle_block_west": {
+      "clearance_m": 1.8917273529432022,
+      "time_s": 25.771,
+      "position_enu_m": [
+        5.108272647056798,
+        5.336099119736195,
+        1.2143444558139458
+      ]
+    },
+    "obstacle_pillar_east": {
+      "clearance_m": 18.103389292842632,
+      "time_s": 25.771,
+      "position_enu_m": [
+        5.108272647056798,
+        5.336099119736195,
+        1.2143444558139458
+      ]
+    },
+    "obstacle_wall_east": {
+      "clearance_m": 17.245249551857597,
+      "time_s": 25.771,
+      "position_enu_m": [
+        5.108272647056798,
+        5.336099119736195,
+        1.2143444558139458
+      ]
+    },
+    "obstacle_block_middle": {
+      "clearance_m": 6.4343111409473694,
+      "time_s": 25.771,
+      "position_enu_m": [
+        5.108272647056798,
+        5.336099119736195,
+        1.2143444558139458
+      ]
+    },
+    "obstacle_pillar_middle": {
+      "clearance_m": 13.272527678674741,
+      "time_s": 25.771,
+      "position_enu_m": [
+        5.108272647056798,
+        5.336099119736195,
+        1.2143444558139458
+      ]
+    },
+    "obstacle_block_south": {
+      "clearance_m": 22.416863342065504,
+      "time_s": 25.771,
+      "position_enu_m": [
+        5.108272647056798,
+        5.336099119736195,
+        1.2143444558139458
+      ]
+    },
+    "obstacle_wall_south": {
+      "clearance_m": 9.895820895394818,
+      "time_s": 13.273,
+      "position_enu_m": [
+        0.09817436909257352,
+        0.001029206203254202,
+        0.47863246949709604
+      ]
+    },
+    "obstacle_pillar_gap_a": {
+      "clearance_m": 11.310245329780265,
+      "time_s": 25.771,
+      "position_enu_m": [
+        5.108272647056798,
+        5.336099119736195,
+        1.2143444558139458
+      ]
+    },
+    "obstacle_pillar_gap_b": {
+      "clearance_m": 11.895152495795255,
+      "time_s": 25.771,
+      "position_enu_m": [
+        5.108272647056798,
+        5.336099119736195,
+        1.2143444558139458
+      ]
+    },
+    "obstacle_block_gap": {
+      "clearance_m": 20.31587318893064,
+      "time_s": 25.771,
+      "position_enu_m": [
+        5.108272647056798,
+        5.336099119736195,
+        1.2143444558139458
+      ]
+    },
+    "obstacle_pillar_north": {
+      "clearance_m": 23.339779612285234,
+      "time_s": 25.771,
+      "position_enu_m": [
+        5.108272647056798,
+        5.336099119736195,
+        1.2143444558139458
+      ]
+    },
+    "obstacle_block_edge": {
+      "clearance_m": 8.452723829722345,
+      "time_s": 12.924,
+      "position_enu_m": [
+        0.0896474159558645,
+        -0.0061570065809803485,
+        0.3654319089487357
+      ]
+    }
+  },
+  "mission_events": [
+    "Search path generated: 9 waypoints.",
+    "Completed segment 1/8."
+  ],
+  "obstacle_contacts": [],
+  "hold_events": {
+    "planner": 2,
+    "stale_depth": 1
+  },
+  "planning_samples": 148,
+  "planning_p95_ms": 12.462
+}

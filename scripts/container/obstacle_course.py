@@ -116,7 +116,12 @@ def run_course(node, processes, scenario, timeout):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--timeout", type=int, default=360, metavar="SECONDS")
+    parser.add_argument(
+        "--scenario",
+        choices=("obstacle-course", "survey-course"),
+        default="obstacle-course",
+    )
+    parser.add_argument("--timeout", type=int, default=None, metavar="SECONDS")
     parser.add_argument(
         "--report",
         type=Path,
@@ -124,12 +129,15 @@ def main():
         help="save a JSON report to a new file in the mounted workspace",
     )
     args = parser.parse_args()
+    if args.timeout is None:
+        args.timeout = 900 if args.scenario == "survey-course" else 360
     if args.timeout <= 0:
         parser.error("--timeout must be positive")
 
     scenario = yaml.safe_load(
-        (ROOT / "config/scenarios/obstacle-course.yaml").read_text()
+        (ROOT / f"config/scenarios/{args.scenario}.yaml").read_text()
     )
+    params_file = ROOT / f"config/ros/{args.scenario}.yaml"
     env = os.environ.copy()
     env.update(PX4_GZ_WORLD=scenario["world"])
     env.setdefault("SIM_NOISE_SEED", str(scenario["seed"]))
@@ -147,6 +155,12 @@ def main():
         parser.error(str(error))
     scripts = ROOT / "scripts/container"
 
+    if args.scenario == "survey-course" and args.report is None:
+        report_dir = ROOT / "log/survey-course"
+        report_dir.mkdir(parents=True, exist_ok=True)
+        args.report = report_dir / f"{time.time_ns()}.json"
+        print(f"Run report: {args.report}", flush=True)
+
     outcome = "unsuccessful"
     error_message = None
     report_error = None
@@ -157,11 +171,13 @@ def main():
                 from course_measurements import CourseMeasurements
 
                 measurements = CourseMeasurements(
-                    ROOT, scenario, env, args.timeout, PARAMS_FILE, NAV_DLL_ACT
+                    ROOT, scenario, env, args.timeout, params_file, NAV_DLL_ACT
                 )
                 report = output.enter_context(args.report.open("x"))
             try:
-                run_session(scenario, env, scripts, args.timeout, measurements)
+                run_session(
+                    scenario, env, scripts, args.timeout, measurements, params_file
+                )
                 outcome = "completed"
             except (
                 RuntimeError,
@@ -198,7 +214,7 @@ def main():
     return 0
 
 
-def run_session(scenario, env, scripts, timeout, measurements):
+def run_session(scenario, env, scripts, timeout, measurements, params_file=PARAMS_FILE):
     with ExitStack() as cleanup:
         # Keep the independent SITL run and its PX4 parameters out of the
         # workspace used by the interactive simulator.
@@ -220,7 +236,7 @@ def run_session(scenario, env, scripts, timeout, measurements):
             [str(scripts / "sim_launch.sh")],
             [
                 str(scripts / "swathline_launch.sh"),
-                f"params_file:={PARAMS_FILE}",
+                f"params_file:={params_file}",
             ],
         ]
         if measurements:

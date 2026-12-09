@@ -14,6 +14,19 @@ TEST(Lawnmower, CoversRectangleAlongItsLongAxis) {
   EXPECT_NEAR(path[2].y - path[1].y, 4.0, 1e-9);
 }
 
+TEST(Lawnmower, CoversBothBoundariesOfEastWestRectangle) {
+  const Area area{{{-6, 2}, {-6, 32}, {6, 32}, {6, 2}}};
+  const auto path = generate_lawnmower(area, 4.0, 1.5);
+  ASSERT_EQ(path.size(), 8u);
+  const double north[] = {6, 2, -2, -6};
+  for (size_t leg = 0; leg < 4; ++leg) {
+    EXPECT_DOUBLE_EQ(path[2 * leg].x, north[leg]);
+    EXPECT_DOUBLE_EQ(path[2 * leg + 1].x, north[leg]);
+    EXPECT_DOUBLE_EQ(path[2 * leg].y, leg % 2 == 0 ? 2 : 32);
+    EXPECT_DOUBLE_EQ(path[2 * leg + 1].y, leg % 2 == 0 ? 32 : 2);
+  }
+}
+
 TEST(Lawnmower, SplitsConcaveSweepLinesIntoInteriorIntervals) {
   Area area{{{0, 0}, {20, 0}, {20, 10}, {13, 10}, {13, 3}, {7, 3}, {7, 10}, {0, 10}}};
   const auto path = generate_lawnmower(area, 2.0, 5.0);
