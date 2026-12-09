@@ -42,6 +42,9 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
+# Validate even when the stock (unseeded) launch is selected.
+outages_enabled="$(python3 -c 'import sys; sys.path.insert(0, "/workspace/scripts/container"); from sensor_outages import outage_plan; import os; print("enabled" if outage_plan(os.environ) else "")')"
+
 if [[ -n "${SIM_NOISE_SEED:-}" ]]; then
     sitl_build="${PX4_AUTOPILOT_DIR}/build/px4_sitl_default"
     world="${PX4_GZ_WORLDS}/${PX4_GZ_WORLD}.sdf"
@@ -62,6 +65,11 @@ if [[ -n "${SIM_NOISE_SEED:-}" ]]; then
         "${SIM_NOISE_SEED}" /workspace/config/sim/models "${SIM_DEPTH_STDDEV}" "${SIM_GYRO_STDDEV}" \
         "${SIM_ACCEL_STDDEV}" "${SIM_GPS_STDDEV}" "${SIM_RANGE_STDDEV}"
     export GZ_SIM_RESOURCE_PATH="${noise_models}:${GZ_SIM_RESOURCE_PATH}"
+    if [[ -n "${outages_enabled}" ]]; then
+        export SIM_OUTAGE_REPORT="${SIM_OUTAGE_REPORT:-/tmp/swathline-outages-$$.json}"
+        python3 -u /workspace/scripts/container/sensor_outages.py &
+        pids+=("$!")
+    fi
     if [[ -f "/workspace/config/sim/models/${PX4_SIM_MODEL}/model.sdf" ]]; then
         export PX4_GZ_MODELS="${noise_models}"
     fi

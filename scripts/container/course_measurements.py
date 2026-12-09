@@ -9,6 +9,7 @@ from xml.etree import ElementTree
 from gz.msgs10.pose_v_pb2 import Pose_V
 from gz.transport13 import Node as GazeboNode
 from rcl_interfaces.msg import Log
+from sensor_outages import outage_plan
 
 PLAN = re.compile(r"^Avoidance (advance|hold): .* planning=([\d.]+)ms$")
 
@@ -38,6 +39,7 @@ class CourseMeasurements:
             "depth_stddev_m": float(env["SIM_DEPTH_STDDEV"]),
             "range_stddev_m": float(env["SIM_RANGE_STDDEV"]),
             "noise_seed": int(env["SIM_NOISE_SEED"]),
+            "sensor_outages": outage_plan(env),
             "clearance_reference": {
                 "vehicle_model_origin": self.vehicle,
                 "obstacle": "obstacle_block_1",
@@ -58,6 +60,7 @@ class CourseMeasurements:
         self.latencies = []
         self.holds = {}
         self.previous_hold = None
+        self.outages = None
 
     def subscribe(self, node, mission_logger, cleanup):
         gazebo = GazeboNode()
@@ -121,6 +124,7 @@ class CourseMeasurements:
             json.dumps(
                 {
                     "configuration": self.config,
+                    "sensor_outages": self.outages,
                     "mission_outcome": outcome,
                     "error": error,
                     "minimum_sampled_clearance_m": minimum_clearance,

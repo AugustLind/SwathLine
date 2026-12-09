@@ -1,6 +1,7 @@
 """Run the recorded obstacle course in a dedicated PX4 SITL session."""
 
 import argparse
+import json
 import os
 import signal
 import subprocess
@@ -130,13 +131,20 @@ def main():
         (ROOT / "config/scenarios/obstacle-course.yaml").read_text()
     )
     env = os.environ.copy()
-    env.update(PX4_GZ_WORLD=scenario["world"], SIM_NOISE_SEED=str(scenario["seed"]))
+    env.update(PX4_GZ_WORLD=scenario["world"])
+    env.setdefault("SIM_NOISE_SEED", str(scenario["seed"]))
     env.setdefault("SIM_DEPTH_STDDEV", "0")
     resolved = subprocess.check_output(
         ["bash", "-c", "set -a; source /workspace/config/sim/sim.env; env -0"],
         env=env,
     )
     env.update(entry.split("=", 1) for entry in resolved.decode().split("\0") if entry)
+    from sensor_outages import outage_plan
+
+    try:
+        outage_plan(env)
+    except ValueError as error:
+        parser.error(str(error))
     scripts = ROOT / "scripts/container"
 
     outcome = "unsuccessful"
@@ -195,6 +203,15 @@ def run_session(scenario, env, scripts, timeout, measurements):
         # Keep the independent SITL run and its PX4 parameters out of the
         # workspace used by the interactive simulator.
         env["PX4_SIM_WORK_DIR"] = cleanup.enter_context(TemporaryDirectory())
+        env["SIM_OUTAGE_REPORT"] = str(Path(env["PX4_SIM_WORK_DIR"]) / "outages.json")
+        if measurements:
+
+            def collect_outages():
+                report = Path(env["SIM_OUTAGE_REPORT"])
+                if report.exists():
+                    measurements.outages = json.loads(report.read_text())
+
+            cleanup.callback(collect_outages)
         rclpy.init()
         cleanup.callback(rclpy.try_shutdown)
         node = rclpy.create_node("swathline_obstacle_course")

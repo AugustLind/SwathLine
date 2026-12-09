@@ -84,6 +84,14 @@ See [noise-level verification](sensor-noise-verification.md) for the repeatable
 SITL command, measured 0 / 0.02 / 0.05 m levels, independent-setting checks,
 and seed-repeatability limits for both sensors.
 
+### Independent seeded outages (#49)
+
+`SIM_RANGE_OUTAGE_S` and `SIM_DEPTH_OUTAGE_S` independently enable one outage
+per sensor when positive (simulation seconds; both default to zero).
+Set `SIM_NOISE_SEED` for repeatable planned windows. See
+[outage verification](sensor-outage-verification.md) for course commands,
+actual consumer-stream checks, PX4 estimator fallback/recovery, and reports.
+
 ### Earlier depth verification
 
 On Gazebo Harmonic 8.11.0, three seed-24 obstacle-course starts used 0.002 rad/s
