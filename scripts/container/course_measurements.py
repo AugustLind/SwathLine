@@ -36,6 +36,8 @@ class CourseMeasurements:
             "timeout_s": timeout,
             "nav_dll_act": nav_dll_act,
             "depth_stddev_m": float(env["SIM_DEPTH_STDDEV"]),
+            "range_stddev_m": float(env["SIM_RANGE_STDDEV"]),
+            "noise_seed": int(env["SIM_NOISE_SEED"]),
             "clearance_reference": {
                 "vehicle_model_origin": self.vehicle,
                 "obstacle": "obstacle_block_1",

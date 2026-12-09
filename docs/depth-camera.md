@@ -50,16 +50,22 @@ Set these values in `config/sim/sim.env` or pass them to `./swathline sim`:
 | Setting | Default in a seeded run | Measurement |
 | --- | ---: | --- |
 | `SIM_DEPTH_STDDEV` | 0.02 | Forward depth in meters per pixel |
+| `SIM_RANGE_STDDEV` | 0 | Downward lidar range in meters |
 | `SIM_GYRO_STDDEV` | 0 | Base IMU angular velocity in rad/s per axis |
 | `SIM_ACCEL_STDDEV` | 0 | Base IMU linear acceleration in m/s² per axis |
 | `SIM_GPS_STDDEV` | 0 | Gazebo NavSat horizontal and vertical position in meters |
 
 Positive values apply zero-mean Gaussian noise at the Gazebo sensor source.
-Zero preserves that sensor's stock setting, including stock IMU noise.
+For depth and range, use 0 (clean), 0.02, or 0.05 m standard deviation;
+other finite nonnegative values are accepted. Both stock sensors are clean.
+Zero preserves the stock depth setting and explicitly selects zero range noise.
+Zero for IMU/GPS preserves stock settings, including stock IMU noise.
 Gazebo GPS velocity retains its stock settings. Temporary SDF overlays use the
 installed PX4 models and are removed when the launch exits. PX4 receives the
 native IMU and NavSat data, and the existing depth bridge and obstacle converter
-consume the noisy camera frames.
+consume the noisy camera frames. The range overlay keeps the scoped scan topic
+used independently by PX4 and the ROS range bridge; the noise is applied before
+either consumer. Selecting one standard deviation does not change the other.
 
 ```bash
 PX4_GZ_WORLD=obstacle_course SIM_NOISE_SEED=24 ./swathline sim
@@ -72,7 +78,13 @@ can change which frames ROS receives and how a closed-loop flight evolves.
 The depth model applies additive rendering error with a constant standard
 deviation.
 
-### Verification
+### Stationary depth and range sweep (#48)
+
+See [noise-level verification](sensor-noise-verification.md) for the repeatable
+SITL command, measured 0 / 0.02 / 0.05 m levels, independent-setting checks,
+and seed-repeatability limits for both sensors.
+
+### Earlier depth verification
 
 On Gazebo Harmonic 8.11.0, three seed-24 obstacle-course starts used 0.002 rad/s
 gyro, 0.02 m/s² accelerometer, and 0.5 m GPS position settings. Each run

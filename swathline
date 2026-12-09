@@ -123,7 +123,7 @@ case "${1:-}" in
         ;;
     sim)
         sim_env=(--env HEADLESS="${HEADLESS:-1}")
-        for name in PX4_GZ_WORLD SIM_NOISE_SEED SIM_DEPTH_STDDEV SIM_GYRO_STDDEV SIM_ACCEL_STDDEV SIM_GPS_STDDEV; do
+        for name in PX4_GZ_WORLD SIM_NOISE_SEED SIM_DEPTH_STDDEV SIM_RANGE_STDDEV SIM_GYRO_STDDEV SIM_ACCEL_STDDEV SIM_GPS_STDDEV; do
             if [[ -v "$name" ]]; then
                 sim_env+=(--env "$name=${!name}")
             fi
@@ -151,6 +151,7 @@ case "${1:-}" in
         shift
         "${compose[@]}" exec -T --user "$CONTAINER_USERNAME" \
             --env HEADLESS="${HEADLESS:-1}" --env SIM_DEPTH_STDDEV="${SIM_DEPTH_STDDEV:-0}" \
+            --env SIM_RANGE_STDDEV="${SIM_RANGE_STDDEV:-}" \
             sim bash -c 'source /workspace/scripts/container/source.sh &&
                 exec flock -n /tmp/swathline-obstacle-course.lock python3 -u /workspace/scripts/container/obstacle_course.py "$@"' obstacle-course "$@"
         ;;

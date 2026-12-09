@@ -37,18 +37,26 @@ def required_element(root, path):
     return element
 
 
-def update_models(stock_models, overlay, depth, gyro, accel, gps):
+def update_models(
+    stock_models, overlay, depth, gyro, accel, gps, range_stddev, project_models
+):
     def load(name):
-        return ET.parse(stock_models / name / "model.sdf")
+        source = project_models if name == "x500_depth_range" else stock_models
+        return ET.parse(source / name / "model.sdf")
 
     def save(name, tree):
-        source = stock_models / name
+        source = (project_models if name == "x500_depth_range" else stock_models) / name
         destination = overlay / name
         destination.mkdir()
         for asset in source.iterdir():
             if asset.name != "model.sdf":
                 (destination / asset.name).symlink_to(asset.resolve())
         tree.write(destination / "model.sdf", encoding="utf-8", xml_declaration=True)
+
+    tree = load("x500_depth_range")
+    ray = required_element(tree, ".//sensor[@name='lidar']/ray")
+    set_noise(ray, range_stddev)
+    save("x500_depth_range", tree)
 
     if depth:
         tree = load("OakD-Lite")
@@ -82,7 +90,8 @@ def main():
     parser.add_argument("stock_models", type=Path)
     parser.add_argument("overlay", type=Path)
     parser.add_argument("seed")
-    for argument in ("depth", "gyro", "accel", "gps"):
+    parser.add_argument("project_models", type=Path)
+    for argument in ("depth", "gyro", "accel", "gps", "range_stddev"):
         parser.add_argument(argument, type=standard_deviation)
     args = parser.parse_args()
     if (
@@ -93,7 +102,14 @@ def main():
         parser.error("SIM_NOISE_SEED must be an unsigned 32-bit integer")
     try:
         update_models(
-            args.stock_models, args.overlay, args.depth, args.gyro, args.accel, args.gps
+            args.stock_models,
+            args.overlay,
+            args.depth,
+            args.gyro,
+            args.accel,
+            args.gps,
+            args.range_stddev,
+            args.project_models,
         )
     except (OSError, ValueError, ET.ParseError) as error:
         parser.error(str(error))
