@@ -122,11 +122,9 @@ by this check. Do not interpret fresh transport data as usable EKF data.
 
 ## Evidence and fields
 
-The checked-in [uORB telemetry](measurements/range-height/telemetry.txt)
-was captured on 2026-12-09 using the helpers above, seed 47. It records a
-second takeoff in the same session after an exploratory longer interruption.
-Each section contains the full six-topic snapshot, including the intermediate
-returned-but-not-yet-fused readings. Timestamps below are PX4 microseconds.
+The results below summarize uORB telemetry observed on 2026-12-09 using
+the helpers above, seed 47, on a second takeoff in the same session after
+an exploratory longer interruption. Timestamps are PX4 microseconds.
 
 | Acceptance condition | Evidence |
 | --- | --- |
@@ -148,7 +146,7 @@ Fresh `vehicle_local_position.z` and validity flags establish continuing
 PX4 height output, independently of `dist_bottom_valid`, which can go false.
 
 The same topic/field names can be inspected in PX4 ULog (instance 0 in this
-run); `px4 logger status` identifies the active log while armed. The acceptance
-proof here is the saved estimator telemetry, not an inferred result from
+run); `px4 logger status` identifies the active log while armed. The results
+above come from estimator telemetry observed during SITL, rather than
 ROS `/range/down`. This verifies the unavailable-data case; a separate
 NaN/out-of-range injection was not run.
