@@ -59,11 +59,11 @@ if [[ -n "${SIM_NOISE_SEED:-}" ]]; then
 
     noise_models="$(mktemp -d)"
     python3 /workspace/scripts/container/sensor_noise.py "${PX4_GZ_MODELS}" "${noise_models}" \
-        "${SIM_NOISE_SEED}" "${SIM_DEPTH_STDDEV}" "${SIM_GYRO_STDDEV}" \
-        "${SIM_ACCEL_STDDEV}" "${SIM_GPS_STDDEV}"
+        "${SIM_NOISE_SEED}" /workspace/config/sim/models "${SIM_DEPTH_STDDEV}" "${SIM_GYRO_STDDEV}" \
+        "${SIM_ACCEL_STDDEV}" "${SIM_GPS_STDDEV}" "${SIM_RANGE_STDDEV}"
     export GZ_SIM_RESOURCE_PATH="${noise_models}:${GZ_SIM_RESOURCE_PATH}"
     if [[ -f "/workspace/config/sim/models/${PX4_SIM_MODEL}/model.sdf" ]]; then
-        export PX4_GZ_MODELS=/workspace/config/sim/models
+        export PX4_GZ_MODELS="${noise_models}"
     fi
     airframes=("${sitl_build}/etc/init.d-posix/airframes/"*"_${PX4_MODEL}")
     if ((${#airframes[@]} != 1)) || [[ ! -f "${airframes[0]}" ]]; then

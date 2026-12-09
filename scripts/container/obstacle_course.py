@@ -132,6 +132,11 @@ def main():
     env = os.environ.copy()
     env.update(PX4_GZ_WORLD=scenario["world"], SIM_NOISE_SEED=str(scenario["seed"]))
     env.setdefault("SIM_DEPTH_STDDEV", "0")
+    resolved = subprocess.check_output(
+        ["bash", "-c", "set -a; source /workspace/config/sim/sim.env; env -0"],
+        env=env,
+    )
+    env.update(entry.split("=", 1) for entry in resolved.decode().split("\0") if entry)
     scripts = ROOT / "scripts/container"
 
     outcome = "unsuccessful"

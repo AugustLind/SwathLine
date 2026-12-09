@@ -1,0 +1,74 @@
+[
+  {
+    "seed": 24,
+    "depth_stddev_m": 0,
+    "range_stddev_m": 0,
+    "depth_frames": 120,
+    "range_samples": 200,
+    "measured_depth_stddev_m": 4.3095283217553515e-06,
+    "measured_range_stddev_m": 0.0,
+    "mean_range_m": 2.190147638320923,
+    "first_depth_patch_sha256": "779bca703ba9028d4ef4184884325b0e301f447db353737c82068fd0dc2455ab",
+    "first_20_ranges_sha256": "56ab96a3bbf031a2e3510799aea2b5f6321ab95aa9d3da20151088c82db9d6eb"
+  },
+  {
+    "seed": 24,
+    "depth_stddev_m": 0.02,
+    "range_stddev_m": 0,
+    "depth_frames": 120,
+    "range_samples": 200,
+    "measured_depth_stddev_m": 0.019974302500486374,
+    "measured_range_stddev_m": 0.0,
+    "mean_range_m": 2.190147638320923,
+    "first_depth_patch_sha256": "bdc3e76cc77021d4e5490419341cb3f5c183c140607ce5e6797463fe77392083",
+    "first_20_ranges_sha256": "56ab96a3bbf031a2e3510799aea2b5f6321ab95aa9d3da20151088c82db9d6eb"
+  },
+  {
+    "seed": 24,
+    "depth_stddev_m": 0.05,
+    "range_stddev_m": 0,
+    "depth_frames": 120,
+    "range_samples": 200,
+    "measured_depth_stddev_m": 0.049948934465646744,
+    "measured_range_stddev_m": 0.0,
+    "mean_range_m": 2.190147638320923,
+    "first_depth_patch_sha256": "54a61dafa602821d2c53adf3315dd5862e6ab0898899c902589381b6260809ab",
+    "first_20_ranges_sha256": "56ab96a3bbf031a2e3510799aea2b5f6321ab95aa9d3da20151088c82db9d6eb"
+  },
+  {
+    "seed": 24,
+    "depth_stddev_m": 0.02,
+    "range_stddev_m": 0.02,
+    "depth_frames": 120,
+    "range_samples": 200,
+    "measured_depth_stddev_m": 0.01994485594332218,
+    "measured_range_stddev_m": 0.021893496770673603,
+    "mean_range_m": 2.189748064279556,
+    "first_depth_patch_sha256": "8ec8a9918efb48d7853b5738e083d5fc5b38cc3f0f7fd603baba3eaed43f2f76",
+    "first_20_ranges_sha256": "18df7e67f18173d29a53d596eb67ec39089643b54999b00f582789f96b726270"
+  },
+  {
+    "seed": 24,
+    "depth_stddev_m": 0.02,
+    "range_stddev_m": 0.05,
+    "depth_frames": 120,
+    "range_samples": 200,
+    "measured_depth_stddev_m": 0.019798293709754944,
+    "measured_range_stddev_m": 0.045193081155638234,
+    "mean_range_m": 2.1901807916164397,
+    "first_depth_patch_sha256": "911ed9c2c28158cfb0af0e1f52211fd09bc78afb0191e2a21582e35f0c7b0a0b",
+    "first_20_ranges_sha256": "89a452e15398e9c7d3f649a4c7afec4d437529e7647c8afda5fc52564e385022"
+  },
+  {
+    "seed": 24,
+    "depth_stddev_m": 0.02,
+    "range_stddev_m": 0.02,
+    "depth_frames": 120,
+    "range_samples": 200,
+    "measured_depth_stddev_m": 0.02011965773999691,
+    "measured_range_stddev_m": 0.020021821879722287,
+    "mean_range_m": 2.1904874873161315,
+    "first_depth_patch_sha256": "8ec8a9918efb48d7853b5738e083d5fc5b38cc3f0f7fd603baba3eaed43f2f76",
+    "first_20_ranges_sha256": "8390c479c3768ea8cc5bc9dc1d550732a7cdb2ee78bbdbace785f7178ecf30f8"
+  }
+]

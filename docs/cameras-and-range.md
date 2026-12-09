@@ -41,6 +41,11 @@ verification commands, and native sensor noise support.
 
 The default `x500_depth_range` model combines PX4's forward-facing `gz_x500_depth` camera with the downward-facing lidar geometry from `gz_x500_lidar_down`. Bringup bridges its one-beam Gazebo scan as `/range/down` (`sensor_msgs/msg/Range`), in meters, with frame ID `lidar_sensor_link`. The lidar measures 0.1–100 m. PX4's native Gazebo bridge independently receives the scoped scan topic and EKF2 conditionally uses it for height aiding. The mission continues to use PX4's fused local vertical position. See [range height verification](range-height-verification.md) for the data path, estimator conditions, and fusion/loss/recovery check.
 
+Set `SIM_NOISE_SEED=24` and `SIM_RANGE_STDDEV=0`, `0.02`, or `0.05`
+(meters standard deviation) in the [seeded SITL configuration](depth-camera.md#seeded-sitl-sensor-noise).
+This setting is independent of `SIM_DEPTH_STDDEV`. See the
+[stationary measurements](sensor-noise-verification.md).
+
 While SITL and `./swathline launch` are running, inspect the readings from `./swathline shell`:
 
 ```bash

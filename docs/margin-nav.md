@@ -84,6 +84,11 @@ SIM_DEPTH_STDDEV=0 ./swathline obstacle-course --report log/course/clean.json
 SIM_DEPTH_STDDEV=0.02 ./swathline obstacle-course --report log/course/noisy.json
 ```
 
+New reports include `depth_stddev_m`, `range_stddev_m`, and `noise_seed` after
+resolving `config/sim/sim.env` and overrides. Range defaults to clean (0 m);
+set `SIM_RANGE_STDDEV=0.02` or `0.05` before `./swathline obstacle-course`
+for independent range trials. Historical reports below are preserved.
+
 The reports record the route, seed, simulator settings, ROS parameters, mission
 outcome and sample counts. Settings describe the requested configuration.
 A failed flight saves the error and any measurements
