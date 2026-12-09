@@ -1,0 +1,101 @@
+{
+  "configuration": {
+    "scenario": {
+      "world": "obstacle_course",
+      "seed": 24,
+      "corners": [
+        {
+          "x": -0.52,
+          "y": 1.0
+        },
+        {
+          "x": -0.84,
+          "y": 12.0
+        },
+        {
+          "x": 0.55,
+          "y": 12.0
+        },
+        {
+          "x": 0.87,
+          "y": 1.0
+        }
+      ],
+      "swath_width": 0.97,
+      "altitude": 1.5
+    },
+    "ros_parameters": "camera_bringup:\n  ros__parameters:\n    camera_source: sim\n    gz_image_topic: /world/obstacle_course/model/x500_depth_range_0/link/camera_link/sensor/IMX214/image\n    gz_camera_info_topic: /world/obstacle_course/model/x500_depth_range_0/link/camera_link/sensor/IMX214/camera_info\n    gz_depth_image_topic: /depth_camera\n    gz_depth_camera_info_topic: /camera_info\n\ncamera_node:\n  ros__parameters:\n    video_device: /dev/video0\n    image_size: [640, 480]\n    pixel_format: YUYV\n    output_encoding: rgb8\n\nrange_finder:\n  ros__parameters:\n    enabled: true\n    gz_topic: /world/obstacle_course/model/x500_depth_range_0/link/lidar_sensor_link/sensor/lidar/scan\n    output_topic: /range/down\n    frame_id: lidar_sensor_link\n    min_range: 0.1\n    max_range: 100.0\n\nswathline_mission_node:\n  ros__parameters:\n    loop_period_ms: 100\n    disarm_settle_time: 2.0\n    acceptance_radius: 1.5\n    local_position_timeout: 0.2\n    return_altitude: 1.5\n\n    follower:\n      cruise_speed: 3.0\n      max_speed: 5.0\n      max_vertical_speed: 1.5\n      cross_track_gain: 0.8\n      altitude_gain: 1.0\n      slowdown_dist: 3.0\n      min_speed_ratio: 0.2\n      done_dist: 0.3\n      lateral_tolerance: 0.3\n      altitude_tolerance: 0.3\n",
+    "sim_environment": "# Sourced by scripts/container/sim_launch.sh on every `./swathline sim`.\n# HEADLESS is passed to ./swathline instead (HEADLESS=0 for the Gazebo GUI).\n\n# PX4 SITL vehicle model (make px4_sitl <model>)\n# Existing PX4 target supplies the x500 depth airframe; override its spawned model below.\nPX4_MODEL=gz_x500_depth\nPX4_SIM_MODEL=x500_depth_range\n\n# Gazebo world selected by PX4. `default` preserves the stock empty world.\nPX4_GZ_WORLD=${PX4_GZ_WORLD:-default}\nPX4_GZ_WORLDS=/workspace/config/sim/worlds\nGZ_SIM_RESOURCE_PATH=/workspace/config/sim/models:${GZ_SIM_RESOURCE_PATH:-}\n\n# UDP port the Micro XRCE-DDS Agent listens on\nMICRO_XRCE_AGENT_PORT=8888\n\n# PX4 parameters, applied at SITL startup: PX4_PARAM_<NAME>=<value>\n# COM_RC_IN_MODE=4: no RC required, so offboard works without a joystick\nPX4_PARAM_COM_RC_IN_MODE=4\n# Native EKF2 conditional range height aiding; prefer GNSS as height reference\n# and the existing barometer/GNSS sources when range aiding is unsuitable.\nPX4_PARAM_EKF2_RNG_CTRL=1\nPX4_PARAM_EKF2_HGT_REF=1\n\n# Set a seed (for example 24) to use the seeded Gazebo launch. Empty uses stock startup.\nSIM_NOISE_SEED=${SIM_NOISE_SEED:-}\n# Zero preserves each stock sensor's settings. Positive values select Gaussian noise.\n# Depth/range levels: 0 (clean), 0.02, 0.05 m standard deviation.\nSIM_RANGE_STDDEV=${SIM_RANGE_STDDEV:-0}     # m\nSIM_DEPTH_STDDEV=${SIM_DEPTH_STDDEV:-0.02}  # m\nSIM_GYRO_STDDEV=${SIM_GYRO_STDDEV:-0}       # rad/s per axis\nSIM_ACCEL_STDDEV=${SIM_ACCEL_STDDEV:-0}     # m/s^2 per axis\nSIM_GPS_STDDEV=${SIM_GPS_STDDEV:-0}         # m, horizontal and vertical position\n\n# Independent native-stream outages, in simulation seconds; zero disables each.\n# Positive durations require SIM_NOISE_SEED. Range precedes depth with a 6 s gap.\nSIM_RANGE_OUTAGE_S=${SIM_RANGE_OUTAGE_S:-0}\nSIM_DEPTH_OUTAGE_S=${SIM_DEPTH_OUTAGE_S:-0}\n",
+    "headless": "1",
+    "timeout_s": 360,
+    "nav_dll_act": 0,
+    "depth_stddev_m": 0.0,
+    "range_stddev_m": 0.0,
+    "noise_seed": 24,
+    "sensor_outages": {
+      "range": {
+        "duration_s": 4.0,
+        "planned_start_sim_s": 20.137028963480756,
+        "planned_end_sim_s": 24.137028963480756
+      },
+      "depth": {
+        "duration_s": 4.0,
+        "planned_start_sim_s": 32.656428172416376,
+        "planned_end_sim_s": 36.656428172416376
+      }
+    },
+    "clearance_reference": {
+      "vehicle_model_origin": "x500_depth_range_0",
+      "obstacle": "obstacle_block_1",
+      "center_enu_m": [
+        8.0,
+        0.0,
+        1.0
+      ],
+      "box_size_m": [
+        2.0,
+        2.0,
+        2.0
+      ]
+    },
+    "sim_noise_overrides": {
+      "SIM_GYRO_STDDEV": "0",
+      "SIM_ACCEL_STDDEV": "0",
+      "SIM_GPS_STDDEV": "0"
+    }
+  },
+  "sensor_outages": {
+    "seed": 24,
+    "time_basis": "Gazebo measurement header, seconds since simulation start",
+    "sensors": {
+      "range": {
+        "duration_s": 4.0,
+        "planned_start_sim_s": 20.137028963480756,
+        "planned_end_sim_s": 24.137028963480756,
+        "actual_start_sim_s": 20.14,
+        "actual_end_sim_s": 24.14,
+        "last_before_sim_s": 20.12,
+        "suppressed_samples": 200
+      },
+      "depth": {
+        "duration_s": 4.0,
+        "planned_start_sim_s": 32.656428172416376,
+        "planned_end_sim_s": 36.656428172416376,
+        "actual_start_sim_s": 32.67,
+        "actual_end_sim_s": 36.663,
+        "last_before_sim_s": 32.637,
+        "suppressed_samples": 121
+      }
+    }
+  },
+  "mission_outcome": "completed",
+  "error": null,
+  "minimum_sampled_clearance_m": 0.6869862350849206,
+  "pose_samples": 3621,
+  "hold_events": {
+    "planner": 6,
+    "stale_depth": 2
+  },
+  "planning_samples": 292,
+  "planning_p95_ms": 27.553
+}

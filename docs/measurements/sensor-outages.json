@@ -1,0 +1,358 @@
+{
+  "description": "SITL consumer-stream summaries and selected PX4 uORB listener snapshots. Full recordings are reproducible with check_sensor_outages.py.",
+  "seed": 24,
+  "duration_s": {
+    "range": 4,
+    "depth": 4
+  },
+  "runs": [
+    {
+      "run": 1,
+      "full_recording_sha256": "7fe3465bee686887cf6f7e058dd75a055560d0f1745f5d9b07ba02110c4df66d",
+      "course_outcome": "completed",
+      "plan": {
+        "range": {
+          "duration_s": 4.0,
+          "planned_start_sim_s": 20.137028963480756,
+          "planned_end_sim_s": 24.137028963480756
+        },
+        "depth": {
+          "duration_s": 4.0,
+          "planned_start_sim_s": 32.656428172416376,
+          "planned_end_sim_s": 36.656428172416376
+        }
+      },
+      "consumer_windows": {
+        "range": {
+          "last_before_sim_s": 20.12,
+          "fresh_samples_inside": 0,
+          "first_after_sim_s": 24.14,
+          "unaffected_sensor": "depth",
+          "unaffected_fresh_samples_inside": 115
+        },
+        "depth": {
+          "last_before_sim_s": 32.637,
+          "fresh_samples_inside": 0,
+          "first_after_sim_s": 36.663,
+          "unaffected_sensor": "range",
+          "unaffected_fresh_samples_inside": 200,
+          "stale_depth_hold_samples_inside": 53
+        }
+      },
+      "px4_snapshots": {
+        "before": {
+          "sim_s": 18.02,
+          "distance_sensor": {
+            "timestamp": 18026000.0,
+            "current_distance": 1.20639,
+            "orientation": 25.0
+          },
+          "estimator_status_flags": {
+            "timestamp": 18040000.0,
+            "timestamp_sample": 17888000.0,
+            "cs_in_air": true,
+            "cs_baro_hgt": true,
+            "cs_rng_hgt": true,
+            "cs_gps_hgt": true,
+            "cs_rng_stuck": false
+          },
+          "estimator_aid_src_rng_hgt": {
+            "timestamp": 18056000.0,
+            "timestamp_sample": 17898000.0,
+            "time_last_fuse": 17904000.0,
+            "innovation_rejected": false,
+            "fused": true
+          },
+          "estimator_aid_src_baro_hgt": {
+            "timestamp": 18032000.0,
+            "timestamp_sample": 17876000.0,
+            "time_last_fuse": 17880000.0,
+            "innovation_rejected": false,
+            "fused": true
+          },
+          "estimator_aid_src_gnss_hgt": {
+            "timestamp": 18096000.0,
+            "timestamp_sample": 17937000.0,
+            "time_last_fuse": 17944000.0,
+            "innovation_rejected": false,
+            "fused": true
+          },
+          "vehicle_local_position": {
+            "timestamp": 18120000.0,
+            "timestamp_sample": 18120000.0,
+            "z": -1.34039,
+            "z_valid": true,
+            "v_z_valid": true,
+            "dead_reckoning": false
+          }
+        },
+        "fallback": {
+          "sim_s": 22.02,
+          "distance_sensor": {
+            "timestamp": 20127000.0,
+            "current_distance": 1.17679,
+            "orientation": 25.0
+          },
+          "estimator_status_flags": {
+            "timestamp": 21480000.0,
+            "timestamp_sample": 21328000.0,
+            "cs_in_air": true,
+            "cs_baro_hgt": true,
+            "cs_rng_hgt": false,
+            "cs_gps_hgt": true,
+            "cs_rng_stuck": false
+          },
+          "estimator_aid_src_rng_hgt": {
+            "timestamp": 20272000.0,
+            "timestamp_sample": 20118000.0,
+            "time_last_fuse": 20120000.0,
+            "innovation_rejected": false,
+            "fused": true
+          },
+          "estimator_aid_src_baro_hgt": {
+            "timestamp": 22048000.0,
+            "timestamp_sample": 21896000.0,
+            "time_last_fuse": 21896000.0,
+            "innovation_rejected": false,
+            "fused": true
+          },
+          "estimator_aid_src_gnss_hgt": {
+            "timestamp": 22089000.0,
+            "timestamp_sample": 21930000.0,
+            "time_last_fuse": 21936000.0,
+            "innovation_rejected": false,
+            "fused": true
+          },
+          "vehicle_local_position": {
+            "timestamp": 22120000.0,
+            "timestamp_sample": 22120000.0,
+            "z": -1.32446,
+            "z_valid": true,
+            "v_z_valid": true,
+            "dead_reckoning": false
+          }
+        },
+        "recovered": {
+          "sim_s": 26.04,
+          "distance_sensor": {
+            "timestamp": 26023000.0,
+            "current_distance": 1.27368,
+            "orientation": 25.0
+          },
+          "estimator_status_flags": {
+            "timestamp": 25913000.0,
+            "timestamp_sample": 25760000.0,
+            "cs_in_air": true,
+            "cs_baro_hgt": true,
+            "cs_rng_hgt": true,
+            "cs_gps_hgt": true,
+            "cs_rng_stuck": false
+          },
+          "estimator_aid_src_rng_hgt": {
+            "timestamp": 26072000.0,
+            "timestamp_sample": 25915000.0,
+            "time_last_fuse": 25920000.0,
+            "innovation_rejected": false,
+            "fused": true
+          },
+          "estimator_aid_src_baro_hgt": {
+            "timestamp": 26072000.0,
+            "timestamp_sample": 25916000.0,
+            "time_last_fuse": 25920000.0,
+            "innovation_rejected": false,
+            "fused": true
+          },
+          "estimator_aid_src_gnss_hgt": {
+            "timestamp": 26113000.0,
+            "timestamp_sample": 25956000.0,
+            "time_last_fuse": 25960000.0,
+            "innovation_rejected": false,
+            "fused": true
+          },
+          "vehicle_local_position": {
+            "timestamp": 26129000.0,
+            "timestamp_sample": 26128000.0,
+            "z": -1.36277,
+            "z_valid": true,
+            "v_z_valid": true,
+            "dead_reckoning": false
+          }
+        }
+      }
+    },
+    {
+      "run": 2,
+      "full_recording_sha256": "99a1e0e47f9ddb819a846e0e66fe5245b902232b14cfcc87c40ddf9cf0967e87",
+      "course_outcome": "completed",
+      "plan": {
+        "range": {
+          "duration_s": 4.0,
+          "planned_start_sim_s": 20.137028963480756,
+          "planned_end_sim_s": 24.137028963480756
+        },
+        "depth": {
+          "duration_s": 4.0,
+          "planned_start_sim_s": 32.656428172416376,
+          "planned_end_sim_s": 36.656428172416376
+        }
+      },
+      "consumer_windows": {
+        "range": {
+          "last_before_sim_s": 20.12,
+          "fresh_samples_inside": 0,
+          "first_after_sim_s": 24.14,
+          "unaffected_sensor": "depth",
+          "unaffected_fresh_samples_inside": 119
+        },
+        "depth": {
+          "last_before_sim_s": 32.637,
+          "fresh_samples_inside": 0,
+          "first_after_sim_s": 36.663,
+          "unaffected_sensor": "range",
+          "unaffected_fresh_samples_inside": 200,
+          "stale_depth_hold_samples_inside": 52
+        }
+      },
+      "px4_snapshots": {
+        "before": {
+          "sim_s": 18.052,
+          "distance_sensor": {
+            "timestamp": 18045000.0,
+            "current_distance": 1.21979,
+            "orientation": 25.0
+          },
+          "estimator_status_flags": {
+            "timestamp": 17597000.0,
+            "timestamp_sample": 17444000.0,
+            "cs_in_air": true,
+            "cs_baro_hgt": true,
+            "cs_rng_hgt": true,
+            "cs_gps_hgt": true,
+            "cs_rng_stuck": false
+          },
+          "estimator_aid_src_rng_hgt": {
+            "timestamp": 18093000.0,
+            "timestamp_sample": 17936000.0,
+            "time_last_fuse": 17940000.0,
+            "innovation_rejected": false,
+            "fused": true
+          },
+          "estimator_aid_src_baro_hgt": {
+            "timestamp": 18108000.0,
+            "timestamp_sample": 17956000.0,
+            "time_last_fuse": 17956000.0,
+            "innovation_rejected": false,
+            "fused": true
+          },
+          "estimator_aid_src_gnss_hgt": {
+            "timestamp": 18093000.0,
+            "timestamp_sample": 17937000.0,
+            "time_last_fuse": 17940000.0,
+            "innovation_rejected": false,
+            "fused": true
+          },
+          "vehicle_local_position": {
+            "timestamp": 18133000.0,
+            "timestamp_sample": 18132000.0,
+            "z": -1.33429,
+            "z_valid": true,
+            "v_z_valid": true,
+            "dead_reckoning": false
+          }
+        },
+        "fallback": {
+          "sim_s": 22.02,
+          "distance_sensor": {
+            "timestamp": 20125000.0,
+            "current_distance": 1.20094,
+            "orientation": 25.0
+          },
+          "estimator_status_flags": {
+            "timestamp": 21812000.0,
+            "timestamp_sample": 21660000.0,
+            "cs_in_air": true,
+            "cs_baro_hgt": true,
+            "cs_rng_hgt": false,
+            "cs_gps_hgt": true,
+            "cs_rng_stuck": false
+          },
+          "estimator_aid_src_rng_hgt": {
+            "timestamp": 20269000.0,
+            "timestamp_sample": 20116000.0,
+            "time_last_fuse": 20116000.0,
+            "innovation_rejected": false,
+            "fused": true
+          },
+          "estimator_aid_src_baro_hgt": {
+            "timestamp": 22068000.0,
+            "timestamp_sample": 21916000.0,
+            "time_last_fuse": 21916000.0,
+            "innovation_rejected": false,
+            "fused": true
+          },
+          "estimator_aid_src_gnss_hgt": {
+            "timestamp": 22085000.0,
+            "timestamp_sample": 21930000.0,
+            "time_last_fuse": 21932000.0,
+            "innovation_rejected": false,
+            "fused": true
+          },
+          "vehicle_local_position": {
+            "timestamp": 22117000.0,
+            "timestamp_sample": 22116000.0,
+            "z": -1.2739,
+            "z_valid": true,
+            "v_z_valid": true,
+            "dead_reckoning": false
+          }
+        },
+        "recovered": {
+          "sim_s": 26.04,
+          "distance_sensor": {
+            "timestamp": 26046000.0,
+            "current_distance": 1.23257,
+            "orientation": 25.0
+          },
+          "estimator_status_flags": {
+            "timestamp": 25876000.0,
+            "timestamp_sample": 25724000.0,
+            "cs_in_air": true,
+            "cs_baro_hgt": true,
+            "cs_rng_hgt": true,
+            "cs_gps_hgt": true,
+            "cs_rng_stuck": false
+          },
+          "estimator_aid_src_rng_hgt": {
+            "timestamp": 26076000.0,
+            "timestamp_sample": 25917000.0,
+            "time_last_fuse": 25924000.0,
+            "innovation_rejected": false,
+            "fused": true
+          },
+          "estimator_aid_src_baro_hgt": {
+            "timestamp": 26092000.0,
+            "timestamp_sample": 25936000.0,
+            "time_last_fuse": 25940000.0,
+            "innovation_rejected": false,
+            "fused": true
+          },
+          "estimator_aid_src_gnss_hgt": {
+            "timestamp": 26108000.0,
+            "timestamp_sample": 25956000.0,
+            "time_last_fuse": 25956000.0,
+            "innovation_rejected": false,
+            "fused": true
+          },
+          "vehicle_local_position": {
+            "timestamp": 26140000.0,
+            "timestamp_sample": 26140000.0,
+            "z": -1.32919,
+            "z_valid": true,
+            "v_z_valid": true,
+            "dead_reckoning": false
+          }
+        }
+      }
+    }
+  ]
+}

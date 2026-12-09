@@ -5,6 +5,8 @@ import math
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from sensor_outages import outage_plan
+
 
 def standard_deviation(value):
     result = float(value)
@@ -38,7 +40,15 @@ def required_element(root, path):
 
 
 def update_models(
-    stock_models, overlay, depth, gyro, accel, gps, range_stddev, project_models
+    stock_models,
+    overlay,
+    depth,
+    gyro,
+    accel,
+    gps,
+    range_stddev,
+    project_models,
+    outages=None,
 ):
     def load(name):
         source = project_models if name == "x500_depth_range" else stock_models
@@ -54,14 +64,24 @@ def update_models(
         tree.write(destination / "model.sdf", encoding="utf-8", xml_declaration=True)
 
     tree = load("x500_depth_range")
+    outages = outages or {}
+    if "range" in outages:
+        child(
+            required_element(tree, ".//sensor[@name='lidar']"), "topic"
+        ).text = "/swathline/raw/range"
     ray = required_element(tree, ".//sensor[@name='lidar']/ray")
     set_noise(ray, range_stddev)
     save("x500_depth_range", tree)
 
-    if depth:
+    if depth or "depth" in outages:
         tree = load("OakD-Lite")
+        if "depth" in outages:
+            child(
+                required_element(tree, ".//sensor[@name='StereoOV7251']"), "topic"
+            ).text = "/swathline/raw/depth"
         camera = required_element(tree, ".//sensor[@name='StereoOV7251']/camera")
-        set_noise(camera, depth, camera=True)
+        if depth:
+            set_noise(camera, depth, camera=True)
         save("OakD-Lite", tree)
 
     if gyro or accel or gps:
@@ -86,6 +106,8 @@ def update_models(
 
 
 def main():
+    import os
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stock_models", type=Path)
     parser.add_argument("overlay", type=Path)
@@ -110,6 +132,7 @@ def main():
             args.gps,
             args.range_stddev,
             args.project_models,
+            outage_plan(os.environ),
         )
     except (OSError, ValueError, ET.ParseError) as error:
         parser.error(str(error))
