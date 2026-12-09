@@ -18,9 +18,9 @@
         </inertia>
       </inertial>
       <sensor name="lidar" type="gpu_lidar">
+        <!-- Use Gazebo's scoped scan topic: PX4 gz_bridge subscribes to it. -->
         <gz_frame_id>lidar_sensor_link</gz_frame_id>
         <pose>0 0 0 3.14 0 0</pose>
-        <topic>lidar</topic>
         <update_rate>50</update_rate>
         <ray>
           <scan>
